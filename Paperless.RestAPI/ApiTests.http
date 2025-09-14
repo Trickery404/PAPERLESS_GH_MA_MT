@@ -1,0 +1,20 @@
+﻿### Variablen - passe den Port an, falls nötig ###
+@hostname = https://localhost:7123
+@file_path = "C:/path/to/your/test-document.pdf" # WICHTIG: Passe den Pfad zu einer echten PDF-Datei an!
+
+###
+# @name UploadDocument
+# Lädt ein Dokument hoch
+POST {{hostname}}/api/documents
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="title"
+
+Mein Testdokument aus HTTP-File
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test-document.pdf"
+Content-Type: application/pdf
+
+< {{file_path}}
+------WebKitFormBoundary7MA4YWxkTrZu0gW--

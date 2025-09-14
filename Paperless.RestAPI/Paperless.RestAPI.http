@@ -1,0 +1,6 @@
+@Paperless.RestAPI_HostAddress = http://localhost:5287
+
+GET {{Paperless.RestAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
