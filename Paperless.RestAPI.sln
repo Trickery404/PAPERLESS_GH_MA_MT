@@ -1,9 +1,16 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36414.22 d17.14
+VisualStudioVersion = 17.14.36414.22
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.RestAPI", "Paperless.RestAPI\Paperless.RestAPI.csproj", "{4E0D8D54-E50A-44A9-B35F-E0CD77C2FDD3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
+	ProjectSection(SolutionItems) = preProject
+		docker-compose.yml = docker-compose.yml
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.RestAPI.Tests", "Paperless.RestAPI.Tests\Paperless.RestAPI.Tests.csproj", "{B453860A-B3A4-4E5D-A897-6DEC71E91CD2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +22,10 @@ Global
 		{4E0D8D54-E50A-44A9-B35F-E0CD77C2FDD3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4E0D8D54-E50A-44A9-B35F-E0CD77C2FDD3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4E0D8D54-E50A-44A9-B35F-E0CD77C2FDD3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B453860A-B3A4-4E5D-A897-6DEC71E91CD2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B453860A-B3A4-4E5D-A897-6DEC71E91CD2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B453860A-B3A4-4E5D-A897-6DEC71E91CD2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B453860A-B3A4-4E5D-A897-6DEC71E91CD2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Paperless.RestAPI.Models; // Passe den Namespace an dein Projekt an
+using Paperless.RestAPI.DAL.Repositories;
 
 namespace Paperless.RestAPI.Controllers
 {
@@ -8,6 +9,15 @@ namespace Paperless.RestAPI.Controllers
     [ApiController]
     public class DocumentsController : ControllerBase
     {
+
+        private readonly IDocumentRepository _documentRepository;
+
+        // Das Repository wird automatisch "injiziert"
+        public DocumentsController(IDocumentRepository documentRepository)
+        {
+            _documentRepository = documentRepository;
+        }
+
         /// <summary>
         /// Lädt ein neues Dokument hoch.
         /// </summary>
@@ -19,7 +29,7 @@ namespace Paperless.RestAPI.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(Document))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public IActionResult UploadDocument([FromForm] DocumentUploadRequest request)
+        public async Task <IActionResult> UploadDocument([FromForm] DocumentUploadRequest request)
         {
             if (request.File == null || request.File.Length == 0)
             {
@@ -34,16 +44,27 @@ namespace Paperless.RestAPI.Controllers
             };
     
             Console.WriteLine($"Dokument empfangen: {newDocument.Title} (ID: {newDocument.Id})");
-    
+            
+            await _documentRepository.AddAsync(newDocument);
+            Console.WriteLine($"Dokument in DB gespeichert: {newDocument.Title} (ID: {newDocument.Id})");
+
             return CreatedAtAction(nameof(GetDocumentById), new { id = newDocument.Id }, newDocument);
         }
-    
+
         // Platzhalter für die Get-Methode, damit CreatedAtAction funktioniert.
         // Dieser Endpoint wird erst in späteren Sprints richtig implementiert.
         [HttpGet("{id}")]
-        public IActionResult GetDocumentById(Guid id)
+        public async Task<IActionResult> GetDocumentById(Guid id)
         {
-            return Ok($"Platzhalter für Dokument mit ID: {id}");
+            // --- ÄNDERUNG: Echten DB-Zugriff verwenden ---
+            var document = await _documentRepository.GetByIdAsync(id);
+
+            if (document == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(document);
         }
     }
 }

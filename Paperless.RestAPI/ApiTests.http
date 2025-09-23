@@ -1,6 +1,6 @@
 ﻿### Variablen - passe den Port an, falls nötig ###
-@hostname = https://localhost:7123
-@file_path = "C:/path/to/your/test-document.pdf" # WICHTIG: Passe den Pfad zu einer echten PDF-Datei an!
+@hostname = https://localhost:7105
+@file_path = "C:/Users/ubifb/Documents/REQEN_Final2025_03.pdf" # WICHTIG: Passe den Pfad zu einer echten PDF-Datei an!
 
 ###
 # @name UploadDocument

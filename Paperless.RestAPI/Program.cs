@@ -1,5 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using Paperless.RestAPI.DAL; // Namespace zu deinem DbContext
+using Paperless.RestAPI.DAL.Repositories;
+
 var builder = WebApplication.CreateBuilder(args);
 
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<PaperlessDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
 // Add services to the container.
 
 builder.Services.AddControllers();
