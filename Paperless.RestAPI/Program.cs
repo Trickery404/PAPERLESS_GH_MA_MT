@@ -1,4 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Paperless.RestAPI.BL.Interfaces;
+using Paperless.RestAPI.BL.Services;
 using Paperless.RestAPI.DAL; // Namespace zu deinem DbContext
 using Paperless.RestAPI.DAL.Repositories;
 
@@ -11,6 +14,15 @@ builder.Services.AddDbContext<PaperlessDbContext>(options =>
 
 builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
 // Add services to the container.
+
+builder.Services.AddScoped<IDocumentService, DocumentService>();
+
+builder.Services.AddAutoMapper(cfg =>
+{
+    // Hier registrieren wir unser Mapping-Profil explizit.
+    // Passe den Namespace an, falls deiner abweicht.
+    cfg.AddProfile<Paperless.RestAPI.BL.Mappers.MappingProfile>();
+});
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

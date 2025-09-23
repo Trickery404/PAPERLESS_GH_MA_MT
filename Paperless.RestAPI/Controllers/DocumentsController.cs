@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Paperless.RestAPI.Models; // Passe den Namespace an dein Projekt an
-using Paperless.RestAPI.DAL.Repositories;
+using Paperless.RestAPI.BL.Interfaces;
 
 namespace Paperless.RestAPI.Controllers
 {
@@ -10,12 +10,12 @@ namespace Paperless.RestAPI.Controllers
     public class DocumentsController : ControllerBase
     {
 
-        private readonly IDocumentRepository _documentRepository;
+        private readonly IDocumentService _documentService; // Abhängigkeit geändert!
 
         // Das Repository wird automatisch "injiziert"
-        public DocumentsController(IDocumentRepository documentRepository)
+        public DocumentsController(IDocumentService documentService) // Konstruktor angepasst
         {
-            _documentRepository = documentRepository;
+            _documentService = documentService;
         }
 
         /// <summary>
@@ -36,18 +36,11 @@ namespace Paperless.RestAPI.Controllers
                 return BadRequest("Es wurde keine Datei hochgeladen.");
             }
 
-            var newDocument = new Document
-            {
-                Id = Guid.NewGuid(),
-                Title = request.Title ?? Path.GetFileNameWithoutExtension(request.File.FileName),
-                CreatedAt = DateTime.UtcNow
-            };
-    
-            Console.WriteLine($"Dokument empfangen: {newDocument.Title} (ID: {newDocument.Id})");
-            
-            await _documentRepository.AddAsync(newDocument);
-            Console.WriteLine($"Dokument in DB gespeichert: {newDocument.Title} (ID: {newDocument.Id})");
+            var newDocument = await _documentService.CreateDocumentAsync(request.Title, request.File);
 
+            Console.WriteLine($"Dokument erstellt via Service: {newDocument.Title} (ID: {newDocument.Id})");
+
+            // CreatedAtAction erwartet das Routen-Objekt (ID) und das Response-Objekt
             return CreatedAtAction(nameof(GetDocumentById), new { id = newDocument.Id }, newDocument);
         }
 
@@ -56,8 +49,9 @@ namespace Paperless.RestAPI.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetDocumentById(Guid id)
         {
-            // --- ÄNDERUNG: Echten DB-Zugriff verwenden ---
-            var document = await _documentRepository.GetByIdAsync(id);
+            // --- KORREKTUR HIER ---
+            // Rufe den Service anstelle des Repositories auf
+            var document = await _documentService.GetDocumentByIdAsync(id);
 
             if (document == null)
             {
