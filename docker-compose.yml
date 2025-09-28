@@ -1,6 +1,26 @@
 version: '3.8'
 
 services:
+  rest-api:
+    container_name: paperless-rest-api
+    build:
+      context: . # Sagt Docker, es soll im aktuellen Verzeichnis nach einem Dockerfile suchen
+      dockerfile: Paperless.RestAPI/Dockerfile # Der genaue Pfad zu deinem Dockerfile
+    ports:
+      - "8081:8081" # Map HTTP Port (neu)
+      - "8080:8080" # Map HTTPS Port (neu)
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development # <-- DIESE ZEILE HINZUFueGEN
+      - ASPNETCORE_URLS=https://+:8081;http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=postgres-db;Port=5432;Database=paperless_db;Username=paperless_user;Password=a_very_secure_password
+      - ASPNETCORE_Kestrel__Certificates__Default__Password=a_very_secure_password
+      - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx
+    volumes:
+      - ./.certs:/https/:ro
+    depends_on:
+      - postgres-db
+    restart: unless-stopped
+
   postgres-db:
     image: postgres:15-alpine
     container_name: paperless-postgres
