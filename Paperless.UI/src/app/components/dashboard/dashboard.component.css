@@ -1,0 +1,82 @@
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #f3f6fa;
+}
+
+.dashboard-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.toolbar-title {
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.search-section {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0;
+}
+
+.search-field {
+  width: 60%;
+  min-width: 300px;
+}
+
+.content-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  padding: 0 24px 24px 24px;
+}
+
+.document-card {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+  .document-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+  }
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+mat-icon {
+  font-size: 24px;
+  vertical-align: middle;
+}
+/* make mat-icon visible and padded inside buttons */
+button.mat-icon-button {
+  min-width: 44px; /* touch-friendly */
+  height: 44px;
+  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+mat-icon {
+  font-size: 20px; /* adjust as needed */
+  line-height: 1;
+}
+
+/* extra spacing for toolbar */
+.dashboard-toolbar {
+  padding: 0 16px;
+  height: 64px; /* taller toolbar avoids clipping */
+}

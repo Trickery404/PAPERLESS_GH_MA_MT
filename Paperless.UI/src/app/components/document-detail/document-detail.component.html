@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+</head>
+<body>
+  <div *ngIf="document" class="document-card">
+    <h2>{{ document.title }}</h2>
+    <p class="created">Erstellt: {{ document.createdAt | date:'short' }}</p>
+    <div class="content">{{ document.content }}</div>
+  </div>
+  <div *ngIf="!document">Lade Dokument...</div>
+
+
+
+
+</body>
+</html>
