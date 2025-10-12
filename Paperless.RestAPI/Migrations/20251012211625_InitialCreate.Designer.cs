@@ -12,7 +12,7 @@ using Paperless.RestAPI.DAL;
 namespace Paperless.RestAPI.Migrations
 {
     [DbContext(typeof(PaperlessDbContext))]
-    [Migration("20250917164842_InitialCreate")]
+    [Migration("20251012211625_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />

@@ -1,1 +1,33 @@
 /* You can add global styles to this file, and also import other style files */
+/* Angular Material prebuilt theme (choose one) */
+@import "@angular/material/prebuilt-themes/indigo-pink.css";
+
+
+/* Optional: global page background to match toolbar */
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: #f3f6fa; /* oder deine Wunschfarbe */
+}
+
+
+h1 {
+  color: #1976d2;
+}
+
+ul li {
+  padding: 1rem;
+  border-radius: 8px;
+  background: white;
+  margin-bottom: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+li:hover {
+  background: #e3f2fd;
+  cursor: pointer;
+}

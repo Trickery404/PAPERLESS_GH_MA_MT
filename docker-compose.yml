@@ -13,6 +13,9 @@ services:
     depends_on:
       - postgres-db
     restart: unless-stopped
+    # ports mapping optional, falls du direkt testen willst
+    ports:
+      - "8081:8081"
 
   postgres-db:
     image: postgres:15-alpine
@@ -24,6 +27,8 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
+    ports:
+      - "5432:5432"
 
   redis:
     image: redis:7-alpine
@@ -38,9 +43,7 @@ services:
     depends_on:
       - rest-api
     restart: unless-stopped
-    # ports mapping optional, falls du direkt testen willst
-    # ports:
-    #   - "3000:80"
+
 
   nginx:
     image: nginx:alpine
