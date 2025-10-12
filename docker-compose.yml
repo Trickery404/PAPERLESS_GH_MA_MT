@@ -1,22 +1,15 @@
-version: '3.8'
+version: "3.9"
 
 services:
   rest-api:
     container_name: paperless-rest-api
     build:
-      context: . # Sagt Docker, es soll im aktuellen Verzeichnis nach einem Dockerfile suchen
-      dockerfile: Paperless.RestAPI/Dockerfile # Der genaue Pfad zu deinem Dockerfile
-    ports:
-      - "8081:8081" # Map HTTP Port (neu)
-      - "8080:8080" # Map HTTPS Port (neu)
+      context: .
+      dockerfile: Paperless.RestAPI/Dockerfile
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development # <-- DIESE ZEILE HINZUFueGEN
-      - ASPNETCORE_URLS=https://+:8081;http://+:8080
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8081
       - ConnectionStrings__DefaultConnection=Host=postgres-db;Port=5432;Database=paperless_db;Username=paperless_user;Password=a_very_secure_password
-      - ASPNETCORE_Kestrel__Certificates__Default__Password=a_very_secure_password
-      - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx
-    volumes:
-      - ./.certs:/https/:ro
     depends_on:
       - postgres-db
     restart: unless-stopped
@@ -28,10 +21,37 @@ services:
       POSTGRES_USER: paperless_user
       POSTGRES_PASSWORD: a_very_secure_password
       POSTGRES_DB: paperless_db
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: paperless-redis
+    restart: unless-stopped
+
+  paperless-ui:
+    container_name: paperless-ui
+    build:
+      context: ./Paperless.UI
+      dockerfile: Dockerfile
+    depends_on:
+      - rest-api
+    restart: unless-stopped
+    # ports mapping optional, falls du direkt testen willst
+    # ports:
+    #   - "3000:80"
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    ports:
+      - "8080:80"  
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - paperless-ui
+      - rest-api
     restart: unless-stopped
 
 volumes:
