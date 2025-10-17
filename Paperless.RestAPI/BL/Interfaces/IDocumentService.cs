@@ -7,5 +7,6 @@ namespace Paperless.RestAPI.BL.Interfaces
     {
         Task<Document> CreateDocumentAsync(string? title, IFormFile file);
         Task<Document?> GetDocumentByIdAsync(Guid id);
+        Task<IEnumerable<Document>> GetDocumentsAsync();
     }
 }

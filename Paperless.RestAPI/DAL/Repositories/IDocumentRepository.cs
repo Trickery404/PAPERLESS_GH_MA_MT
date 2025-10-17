@@ -6,5 +6,6 @@ namespace Paperless.RestAPI.DAL.Repositories
     {
         Task AddAsync(Document document);
         Task<Document?> GetByIdAsync(Guid id);
+        Task<IEnumerable<Document>> GetAllAsync();
     }
 }

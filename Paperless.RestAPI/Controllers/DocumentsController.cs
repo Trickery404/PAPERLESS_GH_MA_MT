@@ -44,6 +44,13 @@ namespace Paperless.RestAPI.Controllers
             return CreatedAtAction(nameof(GetDocumentById), new { id = newDocument.Id }, newDocument);
         }
 
+        [HttpGet]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<BL.Entities.Document>))]
+        public async Task<IActionResult> GetDocuments()
+        {
+            var documents = await _documentService.GetDocumentsAsync();
+            return Ok(documents);
+        }
         // Platzhalter für die Get-Methode, damit CreatedAtAction funktioniert.
         // Dieser Endpoint wird erst in späteren Sprints richtig implementiert.
         [HttpGet("{id}")]

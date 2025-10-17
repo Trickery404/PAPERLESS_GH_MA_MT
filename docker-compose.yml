@@ -13,7 +13,6 @@ services:
     depends_on:
       - postgres-db
     restart: unless-stopped
-    # ports mapping optional, falls du direkt testen willst
     ports:
       - "8081:8081"
 
@@ -34,28 +33,16 @@ services:
     image: redis:7-alpine
     container_name: paperless-redis
     restart: unless-stopped
-
-  paperless-ui:
-    container_name: paperless-ui
+    
+  gateway:
+    container_name: paperless-gateway
     build:
       context: ./Paperless.UI
       dockerfile: Dockerfile
-    depends_on:
-      - rest-api
-    restart: unless-stopped
-
-
-  nginx:
-    image: nginx:alpine
-    container_name: nginx
     ports:
-      - "8080:80"  
-    volumes:
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - "8080:80"
     depends_on:
-      - paperless-ui
       - rest-api
     restart: unless-stopped
-
 volumes:
   postgres_data:

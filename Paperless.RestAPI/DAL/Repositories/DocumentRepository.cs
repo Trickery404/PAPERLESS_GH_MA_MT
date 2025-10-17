@@ -20,7 +20,13 @@ namespace Paperless.RestAPI.DAL.Repositories
 
         public async Task<Document?> GetByIdAsync(Guid id)
         {
+            //_logger.LogInformation("Fetching document with ID {DocumentId} from the database.", id);
             return await _context.Documents.FindAsync(id);
+        }
+        public async Task<IEnumerable<Document>> GetAllAsync()
+        {
+            //_logger.LogInformation("Fetching all documents from the database.");
+            return await _context.Documents.ToListAsync();
         }
     }
 }

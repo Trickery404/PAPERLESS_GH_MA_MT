@@ -61,5 +61,11 @@ namespace Paperless.RestAPI.BL.Services
             // 3. Gib die BL-Entität zurück
             return blDocument;
         }
+
+        public async Task<IEnumerable<Bl.Document>> GetDocumentsAsync()
+        {
+            var dalDocuments = await _documentRepository.GetAllAsync();
+            return _mapper.Map<IEnumerable<Bl.Document>>(dalDocuments);
+        }
     }
 }
