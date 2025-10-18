@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Paperless.RestAPI.Models;
 using Paperless.RestAPI.BL.Interfaces;
 using Paperless.RestAPI.BL.Exceptions;
+using Paperless.RestAPI.Infrastructure.RabbitMq;
 
 namespace Paperless.RestAPI.Controllers
 {
@@ -13,12 +14,14 @@ namespace Paperless.RestAPI.Controllers
 
         private readonly IDocumentService _documentService;
         private readonly ILogger<DocumentsController> _logger;
+        private readonly RabbitMqPublisher _rabbitMqPublisher;
 
         // Das Repository wird automatisch "injiziert"
-        public DocumentsController(IDocumentService documentService, ILogger<DocumentsController> logger) // Konstruktor angepasst
+        public DocumentsController(IDocumentService documentService, ILogger<DocumentsController> logger, RabbitMqPublisher rabbitMqPublisher) // Konstruktor angepasst
         {
             _documentService = documentService;
             _logger = logger;
+            _rabbitMqPublisher = rabbitMqPublisher;
         }
 
         /// <summary>
@@ -38,6 +41,21 @@ namespace Paperless.RestAPI.Controllers
             {
                 _logger.LogInformation("Upload-Anfrage für Datei '{FileName}' erhalten.", request.File.FileName);
                 var newDocument = await _documentService.CreateDocumentAsync(request.Title, request.File);
+                try
+                {
+                    await _rabbitMqPublisher.InitializeAsync(); // nur falls noch nicht initialisiert
+                    await _rabbitMqPublisher.PublishDocumentForProcessingAsync(new
+                    {
+                        DocumentId = newDocument.Id,
+                        Title = newDocument.Title,
+                        UploadedAt = newDocument.CreatedAt
+                    });
+                    _logger.LogInformation("Dokument-Nachricht an RabbitMQ gesendet: {DocumentId}", newDocument.Id);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Fehler beim Senden der RabbitMQ-Nachricht für Dokument {DocumentId}", newDocument.Id);
+                }
                 return CreatedAtAction(nameof(GetDocumentById), new { id = newDocument.Id }, newDocument);
             }
             catch (BusinessLogicException ex)

@@ -36,6 +36,7 @@ builder.Services.AddSwaggerGen(options =>
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFilename);
     options.IncludeXmlComments(xmlPath);
 });
+builder.Services.AddSingleton<RabbitMqPublisher>();
 builder.Services.AddHostedService<RabbitMqConsumer>();
 var app = builder.Build();
 
@@ -115,7 +116,12 @@ using (var scope = app.Services.CreateScope())
     }
 }
 */
-
+// --- RABBITMQ INITIALISIEREN ---
+using (var scope = app.Services.CreateScope())
+{
+    var publisher = scope.ServiceProvider.GetRequiredService<RabbitMqPublisher>();
+    await publisher.InitializeAsync(); // <- hier wird die Verbindung aufgebaut
+}
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
