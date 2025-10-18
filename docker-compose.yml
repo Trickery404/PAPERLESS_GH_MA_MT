@@ -13,6 +13,9 @@ services:
       - RabbitMQ__Host=rabbitmq
       - RabbitMQ__Username=guest
       - RabbitMQ__Password=guest
+      - RabbitMQ__Exchange=paperless.exchange
+      - RabbitMQ__Queue=documents.to_ocr
+      - RabbitMQ__RoutingKey=documents.ocr
     depends_on:
       - postgres-db
       - rabbitmq

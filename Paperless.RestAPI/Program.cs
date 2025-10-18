@@ -4,6 +4,7 @@ using Paperless.RestAPI.BL.Interfaces;
 using Paperless.RestAPI.BL.Services;
 using Paperless.RestAPI.DAL; // Namespace zu deinem DbContext
 using Paperless.RestAPI.DAL.Repositories;
+using Paperless.RestAPI.Infrastructure.RabbitMq;
 using Paperless.RestAPI.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,7 +36,7 @@ builder.Services.AddSwaggerGen(options =>
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFilename);
     options.IncludeXmlComments(xmlPath);
 });
-
+builder.Services.AddHostedService<RabbitMqConsumer>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
