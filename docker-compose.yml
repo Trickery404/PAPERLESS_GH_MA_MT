@@ -10,8 +10,12 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8081
       - ConnectionStrings__DefaultConnection=Host=postgres-db;Port=5432;Database=paperless_db;Username=paperless_user;Password=a_very_secure_password
+      - RabbitMQ__Host=rabbitmq
+      - RabbitMQ__Username=guest
+      - RabbitMQ__Password=guest
     depends_on:
       - postgres-db
+      - rabbitmq
     restart: unless-stopped
     ports:
       - "8081:8081"
@@ -33,7 +37,7 @@ services:
     image: redis:7-alpine
     container_name: paperless-redis
     restart: unless-stopped
-    
+
   gateway:
     container_name: paperless-gateway
     build:
@@ -44,5 +48,17 @@ services:
     depends_on:
       - rest-api
     restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: paperless-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    restart: unless-stopped
+
 volumes:
   postgres_data:
