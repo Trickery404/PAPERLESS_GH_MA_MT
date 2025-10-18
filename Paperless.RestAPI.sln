@@ -7,7 +7,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Paperless.RestAPI", "Paperl
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
 	ProjectSection(SolutionItems) = preProject
+		.env = .env
 		docker-compose.yml = docker-compose.yml
+		wait-for-it.sh = wait-for-it.sh
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Paperless.RestAPI.Tests", "Paperless.RestAPI.Tests\Paperless.RestAPI.Tests.csproj", "{B453860A-B3A4-4E5D-A897-6DEC71E91CD2}"

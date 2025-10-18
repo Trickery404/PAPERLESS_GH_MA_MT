@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Paperless.RestAPI.Models;
 using Paperless.RestAPI.BL.Interfaces;
 using Paperless.RestAPI.BL.Exceptions;
-using Paperless.RestAPI.Infrastructure.RabbitMq;
+using Paperless.Messaging;
 
 namespace Paperless.RestAPI.Controllers
 {

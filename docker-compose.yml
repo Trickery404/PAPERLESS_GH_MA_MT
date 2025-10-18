@@ -5,15 +5,15 @@ services:
       context: .
       dockerfile: Paperless.RestAPI/Dockerfile
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://+:8081
-      - ConnectionStrings__DefaultConnection=Host=postgres-db;Port=5432;Database=paperless_db;Username=paperless_user;Password=a_very_secure_password
-      - RabbitMQ__Host=rabbitmq
-      - RabbitMQ__Username=guest
-      - RabbitMQ__Password=guest
-      - RabbitMQ__Exchange=paperless.exchange
-      - RabbitMQ__Queue=documents.to_ocr
-      - RabbitMQ__RoutingKey=documents.ocr
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT}
+      - ASPNETCORE_URLS=${ASPNETCORE_URLS}
+      - ConnectionStrings__DefaultConnection=${DB_CONNECTION_STRING}
+      - RabbitMQ__Host=${RABBITMQ_HOST}
+      - RabbitMQ__Username=${RABBITMQ_USER}
+      - RabbitMQ__Password=${RABBITMQ_PASS}
+      - RabbitMQ__Exchange=${RABBITMQ_EXCHANGE}
+      - RabbitMQ__Queue=${RABBITMQ_QUEUE}
+      - RabbitMQ__RoutingKey=${RABBITMQ_ROUTING_KEY}
     depends_on:
       - postgres-db
       - rabbitmq
@@ -25,19 +25,19 @@ services:
     image: postgres:15-alpine
     container_name: paperless-postgres
     environment:
-      POSTGRES_USER: paperless_user
-      POSTGRES_PASSWORD: a_very_secure_password
-      POSTGRES_DB: paperless_db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
     ports:
       - "5432:5432"
 
-  redis:
-    image: redis:7-alpine
-    container_name: paperless-redis
-    restart: unless-stopped
+  #redis:
+  # image: redis:7-alpine
+  #  container_name: paperless-redis
+  #  restart: unless-stopped
 
   gateway:
     container_name: paperless-gateway
@@ -57,8 +57,8 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
     restart: unless-stopped
 
 volumes:

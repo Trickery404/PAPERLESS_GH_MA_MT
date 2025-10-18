@@ -4,8 +4,7 @@ using Paperless.RestAPI.BL.Interfaces;
 using Paperless.RestAPI.BL.Services;
 using Paperless.RestAPI.DAL;
 using Paperless.RestAPI.DAL.Repositories;
-using Paperless.RestAPI.Infrastructure.RabbitMq;
-using Paperless.RestAPI.Models;
+using Paperless.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +34,13 @@ builder.Services.AddSwaggerGen(options =>
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFilename);
     options.IncludeXmlComments(xmlPath);
 });
+
+builder.Services.Configure<RabbitMqOptions>(
+    builder.Configuration.GetSection("RabbitMq"));
+
+builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>();
+builder.Services.AddHostedService<RabbitMqConsumer>();
+
 
 //RabbitMq
 builder.Services.AddSingleton<RabbitMqPublisher>();
