@@ -1,16 +1,33 @@
-.document-card {
-  padding: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-  margin: 1rem 0;
+.detail-container {
+  padding: 24px;
+  max-width: 900px;
+  margin: 20px auto;
 }
 
-.created {
-  font-size: 0.85rem;
+.state-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 50px;
   color: #666;
 }
 
-.content {
-  margin-top: 0.5rem;
+  .state-display p {
+    margin-top: 20px;
+  }
+
+.error-card {
+  text-align: center;
+}
+
+.back-button {
+  margin-bottom: 16px;
+}
+
+.content-text {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-family: 'Georgia', serif;
+  font-size: 1.1rem;
 }
