@@ -26,5 +26,10 @@ RUN dotnet publish "./Paperless.RestAPI.csproj" -c $BUILD_CONFIGURATION -o /app/
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
 WORKDIR /app
+
+# Copy the published .NET app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "Paperless.RestAPI.dll"]
+
+# Wait script for RabbitMQ to start, otherwise RestAPI thinks RabbitMQ is down and throws errors.
+COPY wait-for-it.sh /app/wait-for-it.sh
+ENTRYPOINT ["/app/wait-for-it.sh", "rabbitmq:5672", "--", "dotnet", "Paperless.RestAPI.dll"]

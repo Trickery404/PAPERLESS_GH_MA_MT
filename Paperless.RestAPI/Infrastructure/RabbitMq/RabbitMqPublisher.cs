@@ -15,12 +15,12 @@ namespace Paperless.RestAPI.Infrastructure.RabbitMq
 
     public class RabbitMqOptions
     {
-        public string Host { get; set; } = "rabbitmq";
-        public string Username { get; set; } = "guest";
-        public string Password { get; set; } = "guest";
-        public string Exchange { get; set; } = "paperless.exchange";
-        public string Queue { get; set; } = "documents.to_ocr";
-        public string RoutingKey { get; set; } = "documents.ocr";
+        public string Host { get; set; }
+        public string Username { get; set; }
+        public string Password { get; set; }
+        public string Exchange { get; set; }
+        public string Queue { get; set; }
+        public string RoutingKey { get; set; }
     }
 
 

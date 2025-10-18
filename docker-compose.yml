@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   rest-api:
     container_name: paperless-rest-api
