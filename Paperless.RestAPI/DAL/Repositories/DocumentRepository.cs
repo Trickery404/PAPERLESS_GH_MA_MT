@@ -1,32 +1,57 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Paperless.RestAPI.Models;
+using Paperless.RestAPI.BL.Exceptions;
 
 namespace Paperless.RestAPI.DAL.Repositories
 {
     public class DocumentRepository : IDocumentRepository
     {
         private readonly PaperlessDbContext _context;
+        private readonly ILogger<DocumentRepository> _logger;
 
-        public DocumentRepository(PaperlessDbContext context)
+        public DocumentRepository(PaperlessDbContext context, ILogger<DocumentRepository> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         public async Task AddAsync(Document document)
         {
-            await _context.Documents.AddAsync(document);
-            await _context.SaveChangesAsync(); // Speichert die Änderungen in der DB
+            try
+            {
+                await _context.Documents.AddAsync(document);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+            {
+                _logger.LogError(ex, "Datenbankfehler beim Hinzufügen des Dokuments mit Titel '{DocumentTitle}'", document.Title);
+                throw new RepositoryException("Fehler beim Speichern in der Datenbank.", ex);
+            }
         }
 
         public async Task<Document?> GetByIdAsync(Guid id)
         {
-            //_logger.LogInformation("Fetching document with ID {DocumentId} from the database.", id);
+            _logger.LogInformation("Fetching document with ID {DocumentId} from the database.", id);
             return await _context.Documents.FindAsync(id);
         }
         public async Task<IEnumerable<Document>> GetAllAsync()
         {
-            //_logger.LogInformation("Fetching all documents from the database.");
+            _logger.LogInformation("Fetching all documents from the database.");
             return await _context.Documents.ToListAsync();
+        }
+        public async Task DeleteAsync(Document document)
+        {
+            try
+            {
+                _context.Documents.Remove(document);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex)
+            {
+                _logger.LogError(ex, "Datenbankfehler beim Löschen des Dokuments mit ID {DocumentId}", document.Id);
+                throw new RepositoryException("Fehler beim Löschen aus der Datenbank.", ex);
+            }
         }
     }
 }

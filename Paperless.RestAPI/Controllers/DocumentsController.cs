@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Paperless.RestAPI.Models; // Passe den Namespace an dein Projekt an
+using Paperless.RestAPI.Models;
 using Paperless.RestAPI.BL.Interfaces;
+using Paperless.RestAPI.BL.Exceptions;
 
 namespace Paperless.RestAPI.Controllers
 {
@@ -10,12 +11,14 @@ namespace Paperless.RestAPI.Controllers
     public class DocumentsController : ControllerBase
     {
 
-        private readonly IDocumentService _documentService; // Abhängigkeit geändert!
+        private readonly IDocumentService _documentService;
+        private readonly ILogger<DocumentsController> _logger;
 
         // Das Repository wird automatisch "injiziert"
-        public DocumentsController(IDocumentService documentService) // Konstruktor angepasst
+        public DocumentsController(IDocumentService documentService, ILogger<DocumentsController> logger) // Konstruktor angepasst
         {
             _documentService = documentService;
+            _logger = logger;
         }
 
         /// <summary>
@@ -31,17 +34,19 @@ namespace Paperless.RestAPI.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task <IActionResult> UploadDocument([FromForm] DocumentUploadRequest request)
         {
-            if (request.File == null || request.File.Length == 0)
+            try
             {
-                return BadRequest("Es wurde keine Datei hochgeladen.");
+                _logger.LogInformation("Upload-Anfrage für Datei '{FileName}' erhalten.", request.File.FileName);
+                var newDocument = await _documentService.CreateDocumentAsync(request.Title, request.File);
+                return CreatedAtAction(nameof(GetDocumentById), new { id = newDocument.Id }, newDocument);
             }
-
-            var newDocument = await _documentService.CreateDocumentAsync(request.Title, request.File);
-
-            Console.WriteLine($"Dokument erstellt via Service: {newDocument.Title} (ID: {newDocument.Id})");
-
-            // CreatedAtAction erwartet das Routen-Objekt (ID) und das Response-Objekt
-            return CreatedAtAction(nameof(GetDocumentById), new { id = newDocument.Id }, newDocument);
+            catch (BusinessLogicException ex)
+            {
+                // Hier fangen wir den Fehler aus dem Service ab.
+                _logger.LogError(ex, "Ein Fehler ist beim Upload-Prozess aufgetreten.");
+                // Dem Client geben wir eine allgemeine Fehlermeldung.
+                return StatusCode(500, "Ein interner Serverfehler ist aufgetreten.");
+            }
         }
 
         [HttpGet]
@@ -66,6 +71,28 @@ namespace Paperless.RestAPI.Controllers
             }
 
             return Ok(document);
+        }
+
+        /// <summary>
+        /// Löscht ein Dokument anhand seiner ID.
+        /// </summary>
+        /// <param name="id">Die ID des zu löschenden Dokuments.</param>
+        /// <response code="204">Wenn das Dokument erfolgreich gelöscht wurde.</response>
+        /// <response code="404">Wenn kein Dokument mit dieser ID gefunden wurde.</response>
+        /// <response code="500">Wenn ein interner Serverfehler auftritt.</response>
+        [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeleteDocument(Guid id)
+        {
+            var success = await _documentService.DeleteDocumentAsync(id);
+
+            if (!success)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
         }
     }
 }
