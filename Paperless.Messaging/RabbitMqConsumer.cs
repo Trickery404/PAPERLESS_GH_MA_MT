@@ -9,6 +9,7 @@ namespace Paperless.Messaging;
 
 public class RabbitMqConsumer : BackgroundService
 {
+
     private readonly RabbitMqOptions _opts;
     private readonly ILogger<RabbitMqConsumer> _logger;
     private IConnection? _connection;
@@ -61,7 +62,6 @@ public class RabbitMqConsumer : BackgroundService
                 if (doc != null)
                 {
                     _logger.LogInformation("Processing document: {FileName}", doc.FileName);
-                    // TODO: OCR-Verarbeitung hier einbauen
                 }
 
                 await _channel!.BasicAckAsync(ea.DeliveryTag, multiple: false);
