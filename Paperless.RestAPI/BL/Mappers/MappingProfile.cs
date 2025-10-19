@@ -13,7 +13,7 @@ namespace Paperless.RestAPI.BL.Mappers
             // This allows AutoMapper to convert objects in both directions.
             CreateMap<BlEntity, DalEntity>();
 
-            // CreateMap<DalEntity, BlEntity>();
+            CreateMap<DalEntity, BlEntity>();
         }
     }
 }
