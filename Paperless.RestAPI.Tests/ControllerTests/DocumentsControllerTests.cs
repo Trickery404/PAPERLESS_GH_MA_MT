@@ -19,7 +19,7 @@ namespace Paperless.RestAPI.Tests.ControllerTests
         private Mock<IDocumentService> _mockDocumentService;
         private Mock<ILogger<DocumentsController>> _mockLogger;
         private DocumentsController _controller;
-        private Mock<RabbitMqPublisher> _mockRabbitMqPublisher;
+        private Mock<IRabbitMqPublisher> _mockRabbitMqPublisher; 
 
         [SetUp]
         public void Setup()
@@ -27,16 +27,13 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             // Erstelle Mocks für ALLE Abhängigkeiten des Controllers
             _mockDocumentService = new Mock<IDocumentService>();
             _mockLogger = new Mock<ILogger<DocumentsController>>();
-            var mockRabbitMqOptions = new Mock<Microsoft.Extensions.Options.IOptions<RabbitMqOptions>>();
-            var mockRabbitMqLogger = new Mock<ILogger<RabbitMqPublisher>>();
-            // Wir erstellen den Mock DES PUBLISHERS und übergeben ihm seine eigenen (gemockten) Abhängigkeiten.
-            _mockRabbitMqPublisher = new Mock<RabbitMqPublisher>(mockRabbitMqOptions.Object, mockRabbitMqLogger.Object);
+            _mockRabbitMqPublisher = new Mock<IRabbitMqPublisher>();
 
             // Erstelle eine Instanz des Controllers mit den Mock-Objekten
             _controller = new DocumentsController(_mockDocumentService.Object, _mockLogger.Object, _mockRabbitMqPublisher.Object);
         }
 
-        // Testfall 1: Upload mit gültigen Daten
+        // Testfall 1: Upload erfolgreich (inkl. erfolgreichem Senden an RabbitMQ)
         [Test]
         public async Task UploadDocument_WithValidData_Returns201Created()
         {
@@ -45,20 +42,50 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             var request = new DocumentUploadRequest { File = mockFile.Object, Title = "Test Title" };
             var createdDocument = new Document { Id = Guid.NewGuid(), Title = "Test Title" };
 
-            // Konfiguriere den Mock: Wenn CreateDocumentAsync aufgerufen wird, gib 'createdDocument' zurück.
             _mockDocumentService
-                .Setup(s => s.CreateDocumentAsync(request.Title, request.File))
+                .Setup(s => s.CreateDocumentAsync(It.IsAny<string>(), It.IsAny<IFormFile>()))
                 .ReturnsAsync(createdDocument);
+            
+            // Mock-Setup für den RabbitMQ Publisher
+            _mockRabbitMqPublisher
+                .Setup(p => p.PublishDocumentForProcessingAsync(It.IsAny<object>()))
+                .Returns(Task.CompletedTask); // Simuliere erfolgreiches Senden
 
             // Act
             var result = await _controller.UploadDocument(request);
 
             // Assert
-            // Überprüfe, ob das Ergebnis ein CreatedAtActionResult ist (Status 201)
             Assert.That(result, Is.InstanceOf<CreatedAtActionResult>());
             var createdResult = result as CreatedAtActionResult;
             Assert.That(createdResult.StatusCode, Is.EqualTo(201));
             Assert.That(createdResult.Value, Is.EqualTo(createdDocument));
+            
+            // Überprüfe, ob der Publisher aufgerufen wurde
+            _mockRabbitMqPublisher.Verify(p => p.PublishDocumentForProcessingAsync(It.IsAny<object>()), Times.Once);
+        }
+
+        // Testfall 2: Upload schlägt fehl, weil der DocumentService einen Fehler wirft
+        [Test]
+        public async Task UploadDocument_WhenServiceThrowsException_Returns500InternalServerError()
+        {
+            // Arrange
+            var mockFile = new Mock<IFormFile>();
+            var request = new DocumentUploadRequest { File = mockFile.Object };
+
+            _mockDocumentService
+                .Setup(s => s.CreateDocumentAsync(It.IsAny<string>(), It.IsAny<IFormFile>()))
+                .ThrowsAsync(new BusinessLogicException("DB Error", new Exception()));
+            
+            // Act
+            var result = await _controller.UploadDocument(request);
+
+            // Assert
+            Assert.That(result, Is.InstanceOf<ObjectResult>());
+            var objectResult = result as ObjectResult;
+            Assert.That(objectResult.StatusCode, Is.EqualTo(500));
+            
+            // Stelle sicher, dass der Publisher NICHT aufgerufen wurde, da der Fehler vorher auftrat
+            _mockRabbitMqPublisher.Verify(p => p.PublishDocumentForProcessingAsync(It.IsAny<object>()), Times.Never);
         }
 
         // Testfall 2: GetDocuments gibt eine Liste zurück

@@ -14,10 +14,10 @@ namespace Paperless.RestAPI.Controllers
 
         private readonly IDocumentService _documentService;
         private readonly ILogger<DocumentsController> _logger;
-        private readonly RabbitMqPublisher _rabbitMqPublisher;
+        private readonly IRabbitMqPublisher _rabbitMqPublisher;
 
         // Das Repository wird automatisch "injiziert"
-        public DocumentsController(IDocumentService documentService, ILogger<DocumentsController> logger, RabbitMqPublisher rabbitMqPublisher) // Konstruktor angepasst
+        public DocumentsController(IDocumentService documentService, ILogger<DocumentsController> logger, IRabbitMqPublisher rabbitMqPublisher) // Konstruktor angepasst
         {
             _documentService = documentService;
             _logger = logger;
@@ -43,7 +43,7 @@ namespace Paperless.RestAPI.Controllers
                 var newDocument = await _documentService.CreateDocumentAsync(request.Title, request.File);
                 try
                 {
-                    await _rabbitMqPublisher.InitializeAsync(); // nur falls noch nicht initialisiert
+                    //await _rabbitMqPublisher.InitializeAsync(); // nur falls noch nicht initialisiert
                     await _rabbitMqPublisher.PublishDocumentForProcessingAsync(new
                     {
                         DocumentId = newDocument.Id,
