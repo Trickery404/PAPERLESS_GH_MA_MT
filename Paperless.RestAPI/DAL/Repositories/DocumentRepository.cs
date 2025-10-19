@@ -5,6 +5,7 @@ using Paperless.RestAPI.BL.Exceptions;
 
 namespace Paperless.RestAPI.DAL.Repositories
 {
+    // Implements data access logic for documents using Entity Framework Core.
     public class DocumentRepository : IDocumentRepository
     {
         private readonly PaperlessDbContext _context;

@@ -8,24 +8,22 @@ using Paperless.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// --- Service Configuration ---
 
+// 1. Database and Repository Layer
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<PaperlessDbContext>(options =>
-    options.UseNpgsql(connectionString));
-
+builder.Services.AddDbContext<PaperlessDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
-// Add services to the container.
 
+// 2. Business Logic Layer
 builder.Services.AddScoped<IDocumentService, DocumentService>();
-
 builder.Services.AddAutoMapper(cfg =>
 {
-    // Here we register the mapping profile
     cfg.AddProfile<Paperless.RestAPI.BL.Mappers.MappingProfile>();
 });
 
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
+// 3. API Controller Layer & Swagger
+builder.Services.AddControllers().AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
     });
@@ -33,42 +31,38 @@ builder.Services.AddControllers()
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    // Swagger reads XML comments with this line
     var xmlFilename = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFilename);
     options.IncludeXmlComments(xmlPath);
 });
 
-builder.Services.Configure<RabbitMqOptions>(
-    builder.Configuration.GetSection("RabbitMq"));
+// 4. Messaging (RabbitMQ)
+builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection("RabbitMq"));
+builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>(); // Publisher as a singleton
+builder.Services.AddHostedService<RabbitMqConsumer>(); // Consumer as a long-running background service
 
-builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>();
-builder.Services.AddHostedService<RabbitMqConsumer>();
 
-
-//RabbitMq
-builder.Services.AddSingleton<RabbitMqPublisher>();
-builder.Services.AddHostedService<RabbitMqConsumer>();
-builder.Services.Configure<RabbitMqOptions>(
-    builder.Configuration.GetSection("RabbitMq"));
+//builder.Services.AddSingleton<RabbitMqPublisher>();
+//builder.Services.AddHostedService<RabbitMqConsumer>();
+//builder.Services.Configure<RabbitMqOptions>(
+//    builder.Configuration.GetSection("RabbitMq"));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// --- HTTP Request Pipeline Configuration ---
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+    // In development, seed the database with initial data.
+    DatabaseSeeder.SeedDatabase(app.Services);
 }
 
-//Seed database
-DatabaseSeeder.SeedDatabase(app.Services);
-
-// --- Initialise RabbitMq ---
 using (var scope = app.Services.CreateScope())
 {
     var publisher = scope.ServiceProvider.GetRequiredService<RabbitMqPublisher>();
-    await publisher.InitializeAsync(); //Start connection
+    await publisher.InitializeAsync();
 }
 
 app.UseHttpsRedirection();
@@ -86,10 +80,12 @@ app.Use(async (context, next) =>
     await next();
 });
 app.MapControllers();
+// --- Application Startup Tasks ---
+
+// Initialize the RabbitMQ publisher on application startup.
 try
 {
     var rabbitMqPublisher = app.Services.GetRequiredService<IRabbitMqPublisher>();
-    // Wir müssen die konkrete Implementierung anfordern, um InitializeAsync aufzurufen
     if (rabbitMqPublisher is RabbitMqPublisher publisher)
     {
         await publisher.InitializeAsync();
@@ -97,10 +93,8 @@ try
 }
 catch (Exception ex)
 {
-    // Logge den Fehler und beende die Anwendung ggf., wenn RabbitMQ kritisch ist
     var logger = app.Services.GetRequiredService<ILogger<Program>>();
     logger.LogCritical(ex, "Could not initialize RabbitMQ Publisher. The application will now stop.");
-    // Environment.Exit(-1); // optional: Anwendung hart beenden
-    throw; // Wirft die Exception, was den Startprozess abbricht
+    throw; // Re-throw to fail fast if RabbitMQ is critical for startup.
 }
 app.Run();

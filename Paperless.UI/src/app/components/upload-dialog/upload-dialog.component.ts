@@ -5,15 +5,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
-import { MatProgressBarModule } from '@angular/material/progress-bar'; // Import für Ladebalken
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 
-// WICHTIG: Importiere den DocumentService
 import { DocumentService } from '../../services/document.service';
 
 @Component({
   selector: 'app-upload-dialog',
   standalone: true,
-  // Füge MatProgressBarModule zu den Imports hinzu
   imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatProgressBarModule],
   template: `
     <h2>📤 Dokument hochladen</h2>
@@ -44,7 +42,6 @@ import { DocumentService } from '../../services/document.service';
       <button mat-button (click)="close()" [disabled]="isUploading">Abbrechen</button>
     </div>
   `,
-  // CSS für die Fehlermeldung
   styles: [`
     .error-message {
       color: red;
@@ -62,14 +59,14 @@ export class UploadDialogComponent {
   title = '';
   file?: File;
   isUploading = false;
-  uploadAttempted = false;
+  uploadAttempted = false; // Tracks if the user has tried to upload, to show validation messages.
 
-  // WICHTIG: Injiziere den DocumentService und MatDialogRef
   constructor(
     private dialogRef: MatDialogRef<UploadDialogComponent>,
     private documentService: DocumentService
   ) { }
 
+  // Handles the file selection from the hidden input field.
   onFileSelected(event: any) {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
@@ -77,32 +74,33 @@ export class UploadDialogComponent {
     }
   }
 
+  // Attempts to upload the selected file.
   upload() {
-    this.uploadAttempted = true; // Markiere, dass der Upload versucht wurde
+    this.uploadAttempted = true;
     if (!this.file) {
       console.error('Keine Datei für den Upload ausgewählt.');
       return;
     }
 
-    this.isUploading = true; // Ladeanzeige starten
+    this.isUploading = true;
 
-    // WICHTIG: Rufe den Service auf, um das Dokument hochzuladen
     this.documentService.uploadDocument(this.file, this.title).subscribe({
       next: (response) => {
         console.log('Upload erfolgreich', response);
         this.isUploading = false;
-        // Schließe den Dialog und gib ein "Erfolg"-Signal (true) zurück
+        // Close the dialog and return 'true' to signal success to the parent component.
         this.dialogRef.close(true);
       },
       error: (err) => {
         console.error('Upload fehlgeschlagen', err);
         this.isUploading = false;
-        // Optional: Zeige eine Fehlermeldung im Dialog an
-        // Fürs Erste schließen wir den Dialog einfach nicht bei einem Fehler
+        // In case of an error, the dialog stays open for the user to try again.
+        // A user-facing error message could be added here.
       }
     });
   }
 
+  // Closes the dialog without returning a success signal.
   close() {
     this.dialogRef.close();
   }

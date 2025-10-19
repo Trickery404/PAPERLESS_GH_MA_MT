@@ -46,10 +46,12 @@ export class DashboardComponent implements OnInit {
     private dialog: MatDialog
   ) { }
 
+  // On component initialization, load the initial list of documents.
   ngOnInit() {
     this.loadDocuments();
   }
 
+  // Fetches the list of documents from the service and handles the loading state.
   loadDocuments() {
     this.loading = true;
     this.documentService.getDocuments().subscribe({
@@ -57,11 +59,13 @@ export class DashboardComponent implements OnInit {
         this.documents = docs;
         this.loading = false;
       },
-      error: () => (this.loading = false)
+      error: () => (this.loading = false) // Ensure loading is turned off on error.
     });
   }
 
+  // Filters the displayed documents based on the search term (client-side).
   search() {
+    // If the search term is empty, reload the full list from the source.
     if (!this.searchTerm.trim()) {
       this.loadDocuments();
       return;
@@ -72,19 +76,23 @@ export class DashboardComponent implements OnInit {
     );
   }
 
+  // Navigates to the detail view for the selected document.
   openDocument(id: string) {
     this.router.navigate(['/documents', id]);
   }
 
+  // Deletes a document and reloads the list to reflect the change.
   deleteDocument(id: string) {
     this.documentService.deleteDocument(id).subscribe(() => this.loadDocuments());
   }
 
+  // Opens the material dialog for uploading new documents.
   openUploadDialog() {
     const dialogRef = this.dialog.open(UploadDialogComponent, {
       width: '400px'
     });
 
+    // After the dialog closes, reload the documents if an upload was successful.
     dialogRef.afterClosed().subscribe(result => {
       if (result) this.loadDocuments();
     });

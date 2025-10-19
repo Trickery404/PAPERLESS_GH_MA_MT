@@ -5,12 +5,13 @@ using Paperless.RestAPI.BL.Exceptions;
 using Paperless.RestAPI.BL.Interfaces;
 using Paperless.RestAPI.DAL.Repositories;
 
-// Aliasse für Klarheit
+// Aliases for clarity between Business Logic (Bl) and Data Access Layer (Dal) models.
 using Bl = Paperless.RestAPI.BL.Entities;
 using Dal = Paperless.RestAPI.Models;
 
 namespace Paperless.RestAPI.BL.Services
 {
+    // Implements the business logic for managing documents.
     public class DocumentService : IDocumentService
     {
         private readonly IDocumentRepository _documentRepository;
@@ -28,22 +29,25 @@ namespace Paperless.RestAPI.BL.Services
         {
             try
             {
+                // If no title is provided, use the filename (without extension) as a fallback.
                 var newBlDocument = new Bl.Document
                 {
                     Id = Guid.NewGuid(),
                     Title = title ?? Path.GetFileNameWithoutExtension(file.FileName),
                     CreatedAt = DateTime.UtcNow,
-                    Content = ""
+                    Content = "" // Content is expected to be processed later by another service.
                 };
                 
                 var newDalDocument = _mapper.Map<Dal.Document>(newBlDocument);
                 await _documentRepository.AddAsync(newDalDocument);
+
                 _logger.LogInformation("Dokument '{DocumentTitle}' erfolgreich erstellt.", newBlDocument.Title);
                 return newBlDocument;
             }
             catch (RepositoryException ex)
             {
                 _logger.LogError(ex, "Fehler in der Repository-Schicht beim Erstellen des Dokuments.");
+                // Wrap the repository exception to provide a clear separation of concerns.
                 throw new BusinessLogicException("Fehler in der Geschäftslogik beim Erstellen des Dokuments.", ex);
             }
         }

@@ -24,16 +24,17 @@ namespace Paperless.RestAPI.Tests.ControllerTests
         [SetUp]
         public void Setup()
         {
-            // Erstelle Mocks für ALLE Abhängigkeiten des Controllers
+            // Create mocks for all controller dependencies.
             _mockDocumentService = new Mock<IDocumentService>();
             _mockLogger = new Mock<ILogger<DocumentsController>>();
             _mockRabbitMqPublisher = new Mock<IRabbitMqPublisher>();
 
-            // Erstelle eine Instanz des Controllers mit den Mock-Objekten
+            // Instantiate the controller with the mocked dependencies.
             _controller = new DocumentsController(_mockDocumentService.Object, _mockLogger.Object, _mockRabbitMqPublisher.Object);
         }
 
-        // Testfall 1: Upload erfolgreich (inkl. erfolgreichem Senden an RabbitMQ)
+        // Test naming convention: MethodName_StateUnderTest_ExpectedBehavior
+
         [Test]
         public async Task UploadDocument_WithValidData_Returns201Created()
         {
@@ -46,10 +47,10 @@ namespace Paperless.RestAPI.Tests.ControllerTests
                 .Setup(s => s.CreateDocumentAsync(It.IsAny<string>(), It.IsAny<IFormFile>()))
                 .ReturnsAsync(createdDocument);
             
-            // Mock-Setup für den RabbitMQ Publisher
+            
             _mockRabbitMqPublisher
                 .Setup(p => p.PublishDocumentForProcessingAsync(It.IsAny<object>()))
-                .Returns(Task.CompletedTask); // Simuliere erfolgreiches Senden
+                .Returns(Task.CompletedTask); 
 
             // Act
             var result = await _controller.UploadDocument(request);
@@ -60,11 +61,10 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             Assert.That(createdResult.StatusCode, Is.EqualTo(201));
             Assert.That(createdResult.Value, Is.EqualTo(createdDocument));
             
-            // Überprüfe, ob der Publisher aufgerufen wurde
+            // Verify that the message publisher was called exactly once.
             _mockRabbitMqPublisher.Verify(p => p.PublishDocumentForProcessingAsync(It.IsAny<object>()), Times.Once);
         }
 
-        // Testfall 2: Upload schlägt fehl, weil der DocumentService einen Fehler wirft
         [Test]
         public async Task UploadDocument_WhenServiceThrowsException_Returns500InternalServerError()
         {
@@ -84,11 +84,11 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             var objectResult = result as ObjectResult;
             Assert.That(objectResult.StatusCode, Is.EqualTo(500));
             
-            // Stelle sicher, dass der Publisher NICHT aufgerufen wurde, da der Fehler vorher auftrat
+            
             _mockRabbitMqPublisher.Verify(p => p.PublishDocumentForProcessingAsync(It.IsAny<object>()), Times.Never);
         }
 
-        // Testfall 2: GetDocuments gibt eine Liste zurück
+        
         [Test]
         public async Task GetDocuments_ShouldReturn200OkWithListOfDocuments()
         {
@@ -106,7 +106,7 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             Assert.That(okResult.Value, Is.EqualTo(documents));
         }
 
-        // Testfall 3: GetDocumentById mit existierender ID
+        
         [Test]
         public async Task GetDocumentById_WhenDocumentExists_Returns200OkWithDocument()
         {
@@ -122,13 +122,13 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             Assert.That(result, Is.InstanceOf<OkObjectResult>());
         }
 
-        // Testfall 4: GetDocumentById mit nicht-existierender ID
+        
         [Test]
         public async Task GetDocumentById_WhenDocumentDoesNotExist_Returns404NotFound()
         {
             // Arrange
             var docId = Guid.NewGuid();
-            // Konfiguriere den Mock, um null zurückzugeben
+            
             _mockDocumentService.Setup(s => s.GetDocumentByIdAsync(docId)).ReturnsAsync((Document)null);
 
             // Act
@@ -138,7 +138,6 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             Assert.That(result, Is.InstanceOf<NotFoundResult>());
         }
 
-        // Testfall 5: Delete mit existierender ID
         [Test]
         public async Task DeleteDocument_WhenDeleteIsSuccessful_Returns204NoContent()
         {
@@ -153,7 +152,6 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             Assert.That(result, Is.InstanceOf<NoContentResult>());
         }
 
-        // Testfall 6: Delete mit nicht-existierender ID
         [Test]
         public async Task DeleteDocument_WhenDocumentDoesNotExist_Returns404NotFound()
         {

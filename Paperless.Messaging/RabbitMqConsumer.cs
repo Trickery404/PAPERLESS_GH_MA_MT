@@ -7,6 +7,7 @@ using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 namespace Paperless.Messaging;
 
+// A background service that continuously listens for messages from a RabbitMQ queue.
 public class RabbitMqConsumer : BackgroundService
 {
 
@@ -21,6 +22,7 @@ public class RabbitMqConsumer : BackgroundService
         _logger = logger;
     }
 
+    // Establishes the connection and sets up the queue before the service starts listening.
     public override async Task StartAsync(CancellationToken cancellationToken)
     {
         var factory = new ConnectionFactory
@@ -42,6 +44,7 @@ public class RabbitMqConsumer : BackgroundService
         await base.StartAsync(cancellationToken);
     }
 
+    // The main execution loop for the background service.
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (_channel == null)
@@ -57,25 +60,29 @@ public class RabbitMqConsumer : BackgroundService
                 var json = Encoding.UTF8.GetString(body);
                 _logger.LogInformation("Received message: {Message}", json);
 
-                // Deserialize optional:
+                // Example of deserializing and processing the message.
                 var doc = JsonSerializer.Deserialize<DocumentMessage>(json);
                 if (doc != null)
                 {
                     _logger.LogInformation("Processing document: {FileName}", doc.FileName);
                 }
 
+                // Acknowledge the message was processed successfully.
                 await _channel!.BasicAckAsync(ea.DeliveryTag, multiple: false);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while processing message");
+                // Negative-acknowledge the message and requeue it for another attempt.
                 await _channel!.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true);
             }
         };
 
+        // Start consuming messages from the queue. 'autoAck: false' means we manually acknowledge.
         await _channel.BasicConsumeAsync(_opts.Queue, autoAck: false, consumer);
     }
 
+    // Cleans up the connection when the application is shutting down.
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
         if (_channel != null)
@@ -94,6 +101,7 @@ public class RabbitMqConsumer : BackgroundService
     }
 }
 
+// Represents the structure of a document message received from the queue.
 public class DocumentMessage
 {
     public string FileName { get; set; } = "";

@@ -1,8 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Paperless.RestAPI.Models; // Namespace zu deiner Document-Klasse
+using Paperless.RestAPI.Models;
 
 namespace Paperless.RestAPI.DAL
 {
+    // The main database context for the application, configured for Entity Framework Core.
     public class PaperlessDbContext : DbContext
     {
         public PaperlessDbContext(DbContextOptions<PaperlessDbContext> options)
@@ -10,6 +11,7 @@ namespace Paperless.RestAPI.DAL
         {
         }
 
+        // Represents the 'Documents' table in the database.
         public DbSet<Document> Documents { get; set; }
     }
 }

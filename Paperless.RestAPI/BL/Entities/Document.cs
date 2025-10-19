@@ -1,5 +1,6 @@
 ﻿namespace Paperless.RestAPI.BL.Entities
 {
+    // Represents a document within the business logic layer.
     public class Document
     {
         public Guid Id { get; set; }

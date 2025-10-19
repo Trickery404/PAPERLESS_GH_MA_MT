@@ -7,13 +7,9 @@ namespace Paperless.RestAPI.DAL
     {
         public PaperlessDbContext CreateDbContext(string[] args)
         {
-            // Dieser Weg ist notwendig, damit die EF Core Tools (z.B. für Migrationen)
-            // den DbContext zur Design-Zeit korrekt instanziieren können.
-
-            // Konfiguration aufbauen, um an den Connection String zu kommen
             IConfigurationRoot configuration = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.Development.json") // Wichtig: Stelle sicher, dass die Datei existiert
+                .AddJsonFile("appsettings.Development.json")
                 .Build();
 
             var builder = new DbContextOptionsBuilder<PaperlessDbContext>();

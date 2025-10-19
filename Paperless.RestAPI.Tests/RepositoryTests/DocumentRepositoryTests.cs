@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Microsoft.EntityFrameworkCore;
-using NUnit.Framework; // NUnit-spezifisches Using
+using NUnit.Framework;
 using Paperless.RestAPI.DAL;
 using Paperless.RestAPI.DAL.Repositories;
 using Paperless.RestAPI.Models;
@@ -20,29 +20,28 @@ namespace Paperless.RestAPI.Tests.RepositoryTests
         private DocumentRepository _repository;
         private Mock<ILogger<DocumentRepository>> _mockLogger;
 
-        [SetUp] // NUnit's equivalent of [TestInitialize]. Wird vor jedem Test ausgeführt.
+        [SetUp] 
         public void Setup()
         {
-            // 1. Erstelle Optionen für eine eindeutige In-Memory-Datenbank für jeden Test
+            // Sets up a fresh, isolated in-memory database for each test run.
             var options = new DbContextOptionsBuilder<PaperlessDbContext>()
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
-
-            // 2. Erstelle eine neue Instanz des DbContext
+            
             _context = new PaperlessDbContext(options);
             _mockLogger = new Mock<ILogger<DocumentRepository>>();
 
-            // 3. Erstelle eine neue Instanz des Repositories
             _repository = new DocumentRepository(_context, _mockLogger.Object);
         }
 
-        [TearDown] // Wird nach jedem Test ausgeführt
+        [TearDown]
         public void TearDown()
         {
+            // Disposes the context to ensure a clean state for the next test.
             _context.Dispose();
         }
 
-        [Test] // NUnit's equivalent of [TestMethod]
+        [Test]
         public async Task AddAsync_ShouldAddDocumentToDatabase()
         {
             // Arrange
@@ -54,7 +53,6 @@ namespace Paperless.RestAPI.Tests.RepositoryTests
             // Assert
             var documentInDb = await _context.Documents.FindAsync(newDocument.Id);
 
-            // NUnit's "Constraint Model" Syntax - sehr lesbar!
             Assert.That(documentInDb, Is.Not.Null);
             Assert.That(documentInDb.Title, Is.EqualTo("Test Document"));
         }

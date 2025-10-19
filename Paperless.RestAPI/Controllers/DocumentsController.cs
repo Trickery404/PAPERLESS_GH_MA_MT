@@ -16,22 +16,15 @@ namespace Paperless.RestAPI.Controllers
         private readonly ILogger<DocumentsController> _logger;
         private readonly IRabbitMqPublisher _rabbitMqPublisher;
 
-        // Das Repository wird automatisch "injiziert"
-        public DocumentsController(IDocumentService documentService, ILogger<DocumentsController> logger, IRabbitMqPublisher rabbitMqPublisher) // Konstruktor angepasst
+        public DocumentsController(IDocumentService documentService, ILogger<DocumentsController> logger, IRabbitMqPublisher rabbitMqPublisher)
         {
             _documentService = documentService;
             _logger = logger;
             _rabbitMqPublisher = rabbitMqPublisher;
         }
 
-        /// <summary>
-        /// Lädt ein neues Dokument hoch.
-        /// </summary>
-        /// <param name="file">Die hochzuladende PDF-Datei.</param>
-        /// <param name="title">Ein optionaler Titel für das Dokument.</param>
-        /// <returns>Das neu erstellte Dokument-Objekt.</returns>
-        /// <response code="201">Gibt das neu erstellte Dokument zurück.</response>
-        /// <response code="400">Wenn keine Datei hochgeladen wurde oder die Datei leer ist.</response>
+        // POST api/documents
+        // Uploads a new document from a form request.
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(Document))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -41,9 +34,9 @@ namespace Paperless.RestAPI.Controllers
             {
                 _logger.LogInformation("Upload-Anfrage für Datei '{FileName}' erhalten.", request.File.FileName);
                 var newDocument = await _documentService.CreateDocumentAsync(request.Title, request.File);
+                // After creating the document, publish a message for further background processing (e.g., OCR).
                 try
                 {
-                    //await _rabbitMqPublisher.InitializeAsync(); // nur falls noch nicht initialisiert
                     await _rabbitMqPublisher.PublishDocumentForProcessingAsync(new
                     {
                         DocumentId = newDocument.Id,
@@ -54,19 +47,21 @@ namespace Paperless.RestAPI.Controllers
                 }
                 catch (Exception ex)
                 {
+                    // Log the failure but don't fail the entire HTTP request.
+                    // The document is already created, so processing can be retried later.
                     _logger.LogError(ex, "Fehler beim Senden der RabbitMQ-Nachricht für Dokument {DocumentId}", newDocument.Id);
                 }
                 return CreatedAtAction(nameof(GetDocumentById), new { id = newDocument.Id }, newDocument);
             }
             catch (BusinessLogicException ex)
             {
-                // Hier fangen wir den Fehler aus dem Service ab.
                 _logger.LogError(ex, "Ein Fehler ist beim Upload-Prozess aufgetreten.");
-                // Dem Client geben wir eine allgemeine Fehlermeldung.
                 return StatusCode(500, "Ein interner Serverfehler ist aufgetreten.");
             }
         }
 
+        // GET api/documents
+        // Gets a list of all documents.
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<BL.Entities.Document>))]
         public async Task<IActionResult> GetDocuments()
@@ -74,13 +69,12 @@ namespace Paperless.RestAPI.Controllers
             var documents = await _documentService.GetDocumentsAsync();
             return Ok(documents);
         }
-        // Platzhalter für die Get-Methode, damit CreatedAtAction funktioniert.
-        // Dieser Endpoint wird erst in späteren Sprints richtig implementiert.
+
+        // GET api/documents/{id}
+        // Gets a specific document by its ID.
         [HttpGet("{id}")]
         public async Task<IActionResult> GetDocumentById(Guid id)
         {
-            // --- KORREKTUR HIER ---
-            // Rufe den Service anstelle des Repositories auf
             var document = await _documentService.GetDocumentByIdAsync(id);
 
             if (document == null)
@@ -91,13 +85,8 @@ namespace Paperless.RestAPI.Controllers
             return Ok(document);
         }
 
-        /// <summary>
-        /// Löscht ein Dokument anhand seiner ID.
-        /// </summary>
-        /// <param name="id">Die ID des zu löschenden Dokuments.</param>
-        /// <response code="204">Wenn das Dokument erfolgreich gelöscht wurde.</response>
-        /// <response code="404">Wenn kein Dokument mit dieser ID gefunden wurde.</response>
-        /// <response code="500">Wenn ein interner Serverfehler auftritt.</response>
+        // DELETE api/documents/{id}
+        // Deletes a document by its ID.
         [HttpDelete("{id}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
