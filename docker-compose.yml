@@ -1,3 +1,4 @@
+
 services:
   rest-api:
     container_name: paperless-rest-api
@@ -34,7 +35,6 @@ services:
     restart: unless-stopped
     ports:
       - "5432:5432"
-
   #redis:
   # image: redis:7-alpine
   #  container_name: paperless-redis

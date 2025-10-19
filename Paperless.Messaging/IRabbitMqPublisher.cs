@@ -3,6 +3,6 @@
 // Defines the contract for a message publisher.
 public interface IRabbitMqPublisher
 {
-    // Publishes a message to a queue for asynchronous document processing (e.g., OCR).
+    // Publishes a message to a queue for asynchronous document processing
     Task PublishDocumentForProcessingAsync(object payload);
 }
