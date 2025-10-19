@@ -28,6 +28,9 @@ public class RabbitMqPublisher : IRabbitMqPublisher, IAsyncDisposable
     private IConnection? _connection;
     private IChannel? _channel;
 
+    private readonly SemaphoreSlim _initializationLock = new SemaphoreSlim(1, 1);
+    private bool _isInitialized = false;
+
     public RabbitMqPublisher(IOptions<RabbitMqOptions> opts, ILogger<RabbitMqPublisher> logger)
     {
         _opts = opts.Value;
@@ -36,21 +39,44 @@ public class RabbitMqPublisher : IRabbitMqPublisher, IAsyncDisposable
 
     public async Task InitializeAsync()
     {
-        var factory = new ConnectionFactory
+        // Wenn schon initialisiert, nichts tun.
+        if (_isInitialized)
         {
-            HostName = _opts.Host,
-            UserName = _opts.Username,
-            Password = _opts.Password
-        };
+            return;
+        }
 
-        _connection = await factory.CreateConnectionAsync();
-        _channel = await _connection.CreateChannelAsync();
+        // Warte, bis der Lock freigegeben wird.
+        await _initializationLock.WaitAsync();
+        try
+        {
+            // Doppelte Prüfung, falls ein anderer Thread in der Zwischenzeit initialisiert hat.
+            if (_isInitialized)
+            {
+                return;
+            }
 
-        await _channel.ExchangeDeclareAsync(_opts.Exchange, ExchangeType.Direct, durable: true, autoDelete: false);
-        await _channel.QueueDeclareAsync(_opts.Queue, durable: true, exclusive: false, autoDelete: false);
-        await _channel.QueueBindAsync(_opts.Queue, _opts.Exchange, _opts.RoutingKey);
+            var factory = new ConnectionFactory
+            {
+                HostName = _opts.Host,
+                UserName = _opts.Username,
+                Password = _opts.Password
+            };
 
-        _logger.LogInformation("RabbitMQ Publisher initialized");
+            _connection = await factory.CreateConnectionAsync();
+            _channel = await _connection.CreateChannelAsync();
+
+            await _channel.ExchangeDeclareAsync(_opts.Exchange, ExchangeType.Direct, durable: true);
+            await _channel.QueueDeclareAsync(_opts.Queue, durable: true, exclusive: false, autoDelete: false);
+            await _channel.QueueBindAsync(_opts.Queue, _opts.Exchange, _opts.RoutingKey);
+
+            _isInitialized = true; // Setze das Flag, dass die Initialisierung erfolgt ist.
+            _logger.LogInformation("RabbitMQ Publisher initialized successfully.");
+        }
+        finally
+        {
+            // Gib den Lock auf jeden Fall wieder frei.
+            _initializationLock.Release();
+        }
     }
 
     public async Task PublishDocumentForProcessingAsync(object payload)
@@ -58,6 +84,11 @@ public class RabbitMqPublisher : IRabbitMqPublisher, IAsyncDisposable
         if (_channel == null)
         {
             throw new InvalidOperationException("RabbitMQ channel not initialized. Call InitializeAsync() first.");
+        }
+
+        if (!_isInitialized)
+        {
+            await InitializeAsync();
         }
 
         var json = JsonSerializer.Serialize(payload);

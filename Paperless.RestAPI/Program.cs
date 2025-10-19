@@ -86,4 +86,21 @@ app.Use(async (context, next) =>
     await next();
 });
 app.MapControllers();
+try
+{
+    var rabbitMqPublisher = app.Services.GetRequiredService<IRabbitMqPublisher>();
+    // Wir müssen die konkrete Implementierung anfordern, um InitializeAsync aufzurufen
+    if (rabbitMqPublisher is RabbitMqPublisher publisher)
+    {
+        await publisher.InitializeAsync();
+    }
+}
+catch (Exception ex)
+{
+    // Logge den Fehler und beende die Anwendung ggf., wenn RabbitMQ kritisch ist
+    var logger = app.Services.GetRequiredService<ILogger<Program>>();
+    logger.LogCritical(ex, "Could not initialize RabbitMQ Publisher. The application will now stop.");
+    // Environment.Exit(-1); // optional: Anwendung hart beenden
+    throw; // Wirft die Exception, was den Startprozess abbricht
+}
 app.Run();
