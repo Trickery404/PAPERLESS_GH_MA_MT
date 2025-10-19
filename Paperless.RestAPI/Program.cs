@@ -24,7 +24,11 @@ builder.Services.AddAutoMapper(cfg =>
     cfg.AddProfile<Paperless.RestAPI.BL.Mappers.MappingProfile>();
 });
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+    });
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -69,5 +73,17 @@ using (var scope = app.Services.CreateScope())
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        if (context.Response.ContentType != null && context.Response.ContentType.StartsWith("application/json"))
+        {
+            context.Response.Headers.Append("Content-Type", "; charset=utf-8");
+        }
+        return Task.CompletedTask;
+    });
+    await next();
+});
 app.MapControllers();
 app.Run();

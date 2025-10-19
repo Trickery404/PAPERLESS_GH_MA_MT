@@ -7,6 +7,8 @@ using Paperless.RestAPI.BL.Entities;
 using Paperless.RestAPI.BL.Interfaces;
 using Paperless.RestAPI.Controllers;
 using Paperless.RestAPI.Models;
+using Paperless.Messaging;
+using Paperless.RestAPI.BL.Exceptions;
 using Document = Paperless.RestAPI.BL.Entities.Document;
 
 namespace Paperless.RestAPI.Tests.ControllerTests
@@ -17,6 +19,7 @@ namespace Paperless.RestAPI.Tests.ControllerTests
         private Mock<IDocumentService> _mockDocumentService;
         private Mock<ILogger<DocumentsController>> _mockLogger;
         private DocumentsController _controller;
+        private Mock<RabbitMqPublisher> _mockRabbitMqPublisher;
 
         [SetUp]
         public void Setup()
@@ -24,9 +27,13 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             // Erstelle Mocks für ALLE Abhängigkeiten des Controllers
             _mockDocumentService = new Mock<IDocumentService>();
             _mockLogger = new Mock<ILogger<DocumentsController>>();
+            var mockRabbitMqOptions = new Mock<Microsoft.Extensions.Options.IOptions<RabbitMqOptions>>();
+            var mockRabbitMqLogger = new Mock<ILogger<RabbitMqPublisher>>();
+            // Wir erstellen den Mock DES PUBLISHERS und übergeben ihm seine eigenen (gemockten) Abhängigkeiten.
+            _mockRabbitMqPublisher = new Mock<RabbitMqPublisher>(mockRabbitMqOptions.Object, mockRabbitMqLogger.Object);
 
             // Erstelle eine Instanz des Controllers mit den Mock-Objekten
-            _controller = new DocumentsController(_mockDocumentService.Object, _mockLogger.Object);
+            _controller = new DocumentsController(_mockDocumentService.Object, _mockLogger.Object, _mockRabbitMqPublisher.Object);
         }
 
         // Testfall 1: Upload mit gültigen Daten
