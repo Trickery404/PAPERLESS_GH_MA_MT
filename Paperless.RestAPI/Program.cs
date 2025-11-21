@@ -25,7 +25,6 @@ builder.Services.AddAutoMapper(cfg =>
 // API Controller Layer & Swagger
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-
 builder.Services.AddSwaggerGen(options =>
 {
     // Use custom schema IDs to prevent conflicts between types with the same name.
@@ -41,6 +40,7 @@ builder.Services.AddSwaggerGen(options =>
         {
             return $"Dal{type.Name}";
         }
+
         // For all other types, use the default behavior
         return type.Name;
     });
