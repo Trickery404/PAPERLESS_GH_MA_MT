@@ -25,7 +25,26 @@ builder.Services.AddAutoMapper(cfg =>
 // API Controller Layer & Swagger
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    // Use custom schema IDs to prevent conflicts between types with the same name.
+    // Example: BL.Entities.Document -> "BlDocument", Models.Document -> "DalDocument"
+    options.CustomSchemaIds(type =>
+    {
+        // We only care about types in these specific namespaces
+        if (type.Namespace == "Paperless.RestAPI.BL.Entities")
+        {
+            return $"Bl{type.Name}";
+        }
+        if (type.Namespace == "Paperless.RestAPI.Models")
+        {
+            return $"Dal{type.Name}";
+        }
+        // For all other types, use the default behavior
+        return type.Name;
+    });
+});
 
 // Messaging (RabbitMQ)
 builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection("RabbitMq"));

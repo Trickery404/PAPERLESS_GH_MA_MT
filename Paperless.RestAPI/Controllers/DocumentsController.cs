@@ -30,6 +30,10 @@ namespace Paperless.RestAPI.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task <IActionResult> UploadDocument([FromForm] DocumentUploadRequest request)
         {
+            if (request.File.ContentType != "application/pdf")
+            {
+                return BadRequest("Nur PDF-Dateien sind erlaubt.");
+            }
             try
             {
                 _logger.LogInformation("Upload-Anfrage für Datei '{FileName}' erhalten.", request.File.FileName);
