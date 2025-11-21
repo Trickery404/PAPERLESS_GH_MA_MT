@@ -30,7 +30,9 @@ builder.Services.AddSwaggerGen();
 // Messaging (RabbitMQ)
 builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection("RabbitMq"));
 builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>(); // Register the service via its interface
-builder.Services.AddHostedService<RabbitMqConsumer>();
+//builder.Services.AddHostedService<RabbitMqConsumer>();
+
+builder.Services.AddScoped<Paperless.RestAPI.BL.Services.MinioStorageService>();
 
 var app = builder.Build();
 

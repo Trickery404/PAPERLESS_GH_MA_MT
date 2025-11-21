@@ -17,12 +17,14 @@ namespace Paperless.RestAPI.BL.Services
         private readonly IDocumentRepository _documentRepository;
         private readonly IMapper _mapper;
         private readonly ILogger<DocumentService> _logger;
+        private readonly MinioStorageService _storageService;
 
-        public DocumentService(IDocumentRepository documentRepository, IMapper mapper, ILogger<DocumentService> logger)
+        public DocumentService(IDocumentRepository documentRepository, IMapper mapper, ILogger<DocumentService> logger, MinioStorageService storageService)
         {
             _documentRepository = documentRepository;
             _mapper = mapper;
             _logger = logger;
+            _storageService = storageService;
         }
 
         public async Task<Bl.Document> CreateDocumentAsync(string? title, IFormFile file)
@@ -38,6 +40,13 @@ namespace Paperless.RestAPI.BL.Services
                     Content = "" // Content is expected to be processed later by another service.
                 };
                 
+                string objectName = $"{newBlDocument.Id}.pdf"; 
+            
+                using (var stream = file.OpenReadStream())
+                {
+                     await _storageService.UploadFileAsync(stream, objectName, file.ContentType);
+                }
+
                 var newDalDocument = _mapper.Map<Dal.Document>(newBlDocument);
                 await _documentRepository.AddAsync(newDalDocument);
 

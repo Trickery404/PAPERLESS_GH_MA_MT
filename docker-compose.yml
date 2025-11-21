@@ -15,12 +15,36 @@ services:
       - RabbitMQ__Exchange=${RABBITMQ_EXCHANGE}
       - RabbitMQ__Queue=${RABBITMQ_QUEUE}
       - RabbitMQ__RoutingKey=${RABBITMQ_ROUTING_KEY}
+      - MinIO__Endpoint=${MINIO_ENDPOINT}
+      - MinIO__AccessKey=${MINIO_ACCESSKEY}
+      - MinIO__SecretKey=${MINIO_SECRETKEY}
+      - MinIO__BucketName=${MINIO_BUCKETNAME} 
     depends_on:
       - postgres-db
       - rabbitmq
     restart: unless-stopped
     ports:
       - "8081:8081"
+
+
+  worker:
+    container_name: paperless-worker
+    build:
+      context: .
+      dockerfile: Paperless.Worker/Dockerfile
+    environment:
+      - RabbitMQ__Host=${RABBITMQ_HOST}
+      - RabbitMQ__Username=${RABBITMQ_USER}
+      - RabbitMQ__Password=${RABBITMQ_PASS}
+      - RabbitMQ__Queue=${RABBITMQ_QUEUE}
+      # MinIO Config
+      - MinIO__Endpoint=${MINIO_ENDPOINT}
+      - MinIO__AccessKey=${MINIO_ACCESSKEY}
+      - MinIO__SecretKey=${MINIO_SECRETKEY}
+      - MinIO__BucketName=${MINIO_BUCKETNAME}
+    depends_on:
+      - rabbitmq
+      - minio
 
   postgres-db:
     image: postgres:15-alpine
@@ -62,5 +86,20 @@ services:
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
     restart: unless-stopped
 
+  minio:
+    image: minio/minio
+    container_name: paperless-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESSKEY}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRETKEY}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
 volumes:
   postgres_data:
+  minio_data:  
