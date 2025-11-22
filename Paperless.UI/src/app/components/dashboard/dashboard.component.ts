@@ -29,8 +29,7 @@ import { UploadDialogComponent } from '../upload-dialog/upload-dialog.component'
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
-    MatCardModule,
-    UploadDialogComponent
+    MatCardModule
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
@@ -89,7 +88,10 @@ export class DashboardComponent implements OnInit {
   // Opens the material dialog for uploading new documents.
   openUploadDialog() {
     const dialogRef = this.dialog.open(UploadDialogComponent, {
-      width: '400px'
+      width: '500px',      // Breiter machen
+      maxWidth: '95vw',    // Auf Handys nicht breiter als der Screen
+      maxHeight: '90vh',   // Damit er auf kleinen Screens scrollbar bleibt, aber nicht abgeschnitten wird
+      autoFocus: false     // Verhindert, dass der erste Button sofort fokussiert wird
     });
 
     // After the dialog closes, reload the documents if an upload was successful.

@@ -2,81 +2,139 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background: #f3f6fa;
+  /* Hintergrund wird vom globalen CSS geerbt */
 }
 
+/* --- TOOLBAR --- */
 .dashboard-toolbar {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); /* Dunkleres Blau, professioneller */
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 0 24px;
+  height: 70px;
   display: flex;
   align-items: center;
-  padding: 0 16px;
 }
 
 .toolbar-title {
   font-size: 1.4rem;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
 
 .spacer {
   flex: 1 1 auto;
 }
 
+/* ÄNDERUNG 4: Upload Button Styling */
+.upload-btn {
+  background-color: #ffffff !important; /* Weißer Button auf blauem Grund */
+  color: #1e3a8a !important; /* Blaue Schrift */
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0 20px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- SUCHE --- */
 .search-section {
   display: flex;
   justify-content: center;
-  margin: 24px 0;
+  padding: 40px 0;
 }
 
 .search-field {
-  width: 60%;
-  min-width: 300px;
+  width: 100%;
+  max-width: 600px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
 }
 
+::ng-deep .search-field .mat-mdc-text-field-wrapper {
+  background-color: white !important;
+  border-radius: 8px !important;
+}
+
+::ng-deep .search-field .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+/* --- CONTENT GRID --- */
 .content-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 16px;
-  padding: 0 24px 24px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); /* Karten etwas breiter */
+  gap: 24px;
+  padding: 0 40px 40px 40px;
+  max-width: 1800px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
 }
 
+/* --- KARTEN DESIGN --- */
 .document-card {
-  transition: all 0.3s ease;
-  cursor: pointer;
+  border-radius: 16px; /* Runder */
+  border: 1px solid rgba(0,0,0,0.05);
+  background: white;
+  transition: all 0.2s ease-in-out;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
 }
 
   .document-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    border-color: #bfdbfe; /* Leichter blauer Rand beim Hover */
   }
 
+/* ÄNDERUNG 2: Padding Wrapper für Inhalt */
+.card-content-wrapper {
+  padding: 20px 20px 0 20px; /* Oben, Rechts, Unten 0, Links */
+  flex-grow: 1;
+}
+
+mat-card-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+mat-card-subtitle {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.preview-text {
+  color: #334155;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* ÄNDERUNG 3: Actions Styling */
+mat-card-actions {
+  padding: 16px 20px; /* Mehr Platz unten */
+  background-color: #f8fafc; /* Leichter Hintergrund für Actions Bereich */
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  gap: 12px;
+}
+
+/* Lade Spinner */
 .loading {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin-top: 40px;
-}
-
-mat-icon {
-  font-size: 24px;
-  vertical-align: middle;
-}
-/* make mat-icon visible and padded inside buttons */
-button.mat-icon-button {
-  min-width: 44px; /* touch-friendly */
-  height: 44px;
-  padding: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-mat-icon {
-  font-size: 20px; /* adjust as needed */
-  line-height: 1;
-}
-
-/* extra spacing for toolbar */
-.dashboard-toolbar {
-  padding: 0 16px;
-  height: 64px; /* taller toolbar avoids clipping */
+  height: 50vh;
+  color: #64748b;
 }
