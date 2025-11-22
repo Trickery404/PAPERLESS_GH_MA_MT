@@ -99,5 +99,38 @@ namespace Paperless.RestAPI.BL.Services
                 throw new BusinessLogicException("Fehler in der Geschäftslogik beim Löschen des Dokuments.", ex);
             }
         }
+        public async Task UpdateDocumentAsync(Bl.Document document)
+        {
+            try
+            {
+                var dalDocument = _mapper.Map<Dal.Document>(document);
+                // Achtung: EF Core braucht oft Tracking. Wir machen es hier einfach:
+                // Wir laden das existierende DAL Objekt und updaten die Felder.
+                var existingDoc = await _documentRepository.GetByIdAsync(document.Id);
+                if (existingDoc != null)
+                {
+                    existingDoc.Title = document.Title;
+                    existingDoc.Content = document.Content; // Hier kommt der OCR Text rein
+                    // Update Methode im Repository fehlt noch, wir nutzen einen Workaround oder erweitern Repo
+                    // Da wir Repository Pattern haben, sollten wir das Repo erweitern.
+                    // Aber für jetzt hacken wir es kurz über das Repo-Interface oder Context.
+                    // Sauberer Weg: Repo Update Methode.
+                    await _documentRepository.UpdateAsync(existingDoc); // Das müssen wir im Repo hinzufügen!
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Fehler beim Update des Dokuments");
+                throw;
+            }
+        }
+
+        // --- NEU: Get File ---
+        public async Task<Stream?> GetDocumentFileAsync(Guid id)
+        {
+            // Wir nutzen den MinioStorageService, um den Stream zu holen
+            // Dafür müssen wir den MinioService erweitern, um GetFile zu unterstützen
+            return await _storageService.GetFileStreamAsync($"{id}.pdf");
+        }
     }
 }

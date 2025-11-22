@@ -48,5 +48,17 @@ namespace Paperless.RestAPI.BL.Services
                 throw;
             }
         }
+        public async Task<Stream> GetFileStreamAsync(string fileName)
+        {
+            var memoryStream = new MemoryStream();
+            var args = new GetObjectArgs()
+                .WithBucket(_bucketName)
+                .WithObject(fileName)
+                .WithCallbackStream((stream) => stream.CopyTo(memoryStream)); // Stream kopieren
+            
+            await _minioClient.GetObjectAsync(args);
+            memoryStream.Position = 0; // Zurückspulen
+            return memoryStream;
+        }
     }
 }

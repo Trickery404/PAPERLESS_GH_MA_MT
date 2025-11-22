@@ -39,4 +39,7 @@ export class DocumentService {
     return this.http.delete(`${this.baseUrl}/Documents/${id}`);
   }
 
+  getDocumentUrl(id: string): string {
+    return `${this.baseUrl}/Documents/${id}/download`;
+  }
 }

@@ -14,5 +14,7 @@ namespace Paperless.RestAPI.BL.Interfaces
         Task<IEnumerable<Document>> GetDocumentsAsync();
         // Deletes a document by its ID. Returns true on success, false if the document was not found.
         Task<bool> DeleteDocumentAsync(Guid id);
+        Task UpdateDocumentAsync(Document document); // Um den OCR Text zu speichern
+        Task<Stream?> GetDocumentFileAsync(Guid id); // Um das PDF zu laden
     }
 }

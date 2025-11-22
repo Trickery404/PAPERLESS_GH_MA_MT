@@ -105,5 +105,30 @@ namespace Paperless.RestAPI.Controllers
 
             return NoContent();
         }
+
+        // PATCH api/documents/{id}
+        // Wird vom Worker aufgerufen, um OCR Text zu speichern
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> UpdateDocument(Guid id, [FromBody] DocumentUpdateDto dto) 
+        {
+             var doc = await _documentService.GetDocumentByIdAsync(id);
+             if (doc == null) return NotFound();
+             
+             if (dto.Content != null) doc.Content = dto.Content;
+             
+             await _documentService.UpdateDocumentAsync(doc);
+             return Ok(doc);
+        }
+
+        // GET api/documents/{id}/download
+        // Für das Frontend zur Anzeige des PDFs
+        [HttpGet("{id}/download")]
+        public async Task<IActionResult> DownloadDocument(Guid id)
+        {
+            var stream = await _documentService.GetDocumentFileAsync(id);
+            if (stream == null) return NotFound();
+            
+            return File(stream, "application/pdf"); // Wichtig: Mime Type setzen
+        }
     }
 }

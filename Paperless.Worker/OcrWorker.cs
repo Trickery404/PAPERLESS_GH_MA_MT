@@ -91,6 +91,19 @@ public class OcrWorker : BackgroundService
 
                 // 2. OCR Ausführen
                 string textResult = RunTesseract(tempFilePath);
+
+                using (var httpClient = new HttpClient())
+                {
+                    var updateUrl = $"http://rest-api:8081/api/Documents/{docId}";
+                    var content = new StringContent(
+                        JsonSerializer.Serialize(new { Content = textResult }), 
+                        Encoding.UTF8, 
+                        "application/json");
+    
+                    var response = await httpClient.PatchAsync(updateUrl, content);
+                    if (!response.IsSuccessStatusCode) 
+                        _logger.LogError("Konnte OCR Ergebnis nicht an API senden: {Code}", response.StatusCode);
+                }
                 
                 // 3. Log Output
                 _logger.LogInformation("OCR Ergebnis für {DocId}: {Result}", docId, textResult.Substring(0, Math.Min(100, textResult.Length)) + "...");

@@ -20,6 +20,7 @@ import { DocumentService } from '../../services/document.service';
     <div *ngIf="uploadAttempted && !file" class="error-message">
       Bitte wählen Sie eine Datei aus.
     </div>
+    <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
 
     <mat-form-field appearance="outline" class="w-full">
       <mat-label>Titel (optional)</mat-label>
@@ -60,6 +61,7 @@ export class UploadDialogComponent {
   file?: File;
   isUploading = false;
   uploadAttempted = false; // Tracks if the user has tried to upload, to show validation messages.
+  errorMessage: string | null = null;
 
   constructor(
     private dialogRef: MatDialogRef<UploadDialogComponent>,
@@ -70,6 +72,12 @@ export class UploadDialogComponent {
   onFileSelected(event: any) {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
+      if (selectedFile.type !== 'application/pdf') {
+        this.errorMessage = 'Nur PDF-Dateien sind erlaubt!';
+        this.file = undefined; // Datei verwerfen
+        return;
+      }
+      this.errorMessage = null; // Fehler zurücksetzen
       this.file = selectedFile;
     }
   }
