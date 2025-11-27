@@ -11,6 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { DocumentService } from '../../services/document.service';
 import { Document } from '../../models/document.model';
@@ -29,7 +30,8 @@ import { UploadDialogComponent } from '../upload-dialog/upload-dialog.component'
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
-    MatCardModule
+    MatCardModule,
+    MatSnackBarModule
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
@@ -42,7 +44,8 @@ export class DashboardComponent implements OnInit {
   constructor(
     private documentService: DocumentService,
     private router: Router,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar
   ) { }
 
   // On component initialization, load the initial list of documents.
@@ -82,7 +85,15 @@ export class DashboardComponent implements OnInit {
 
   // Deletes a document and reloads the list to reflect the change.
   deleteDocument(id: string) {
-    this.documentService.deleteDocument(id).subscribe(() => this.loadDocuments());
+    if (confirm('Möchten Sie dieses Dokument wirklich löschen?')) { // Simple Sicherheitsabfrage
+      this.documentService.deleteDocument(id).subscribe({
+        next: () => {
+          this.loadDocuments();
+          this.showToast('Dokument gelöscht', 'OK');
+        },
+        error: () => this.showToast('Fehler beim Löschen', 'Fehler')
+      });
+    }
   }
 
   // Opens the material dialog for uploading new documents.
@@ -96,8 +107,18 @@ export class DashboardComponent implements OnInit {
 
     // After the dialog closes, reload the documents if an upload was successful.
     dialogRef.afterClosed().subscribe(result => {
-      if (result) this.loadDocuments();
+      if (result) {
+        this.loadDocuments();
+        this.showToast('Upload gestartet! Verarbeitung läuft im Hintergrund...', 'Super');
+      }
     });
   }
 
+  private showToast(message: string, action: string) {
+    this.snackBar.open(message, action, {
+      duration: 3000, // 3 Sekunden sichtbar
+      horizontalPosition: 'end', // Unten rechts
+      verticalPosition: 'bottom'
+    });
+  }
 }
