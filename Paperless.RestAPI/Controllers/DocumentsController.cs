@@ -114,7 +114,10 @@ namespace Paperless.RestAPI.Controllers
              var doc = await _documentService.GetDocumentByIdAsync(id);
              if (doc == null) return NotFound();
              
+             if (dto.Title != null) doc.Title = dto.Title;
              if (dto.Content != null) doc.Content = dto.Content;
+             // NEU:
+             if (dto.Summary != null) doc.Summary = dto.Summary;
              
              await _documentService.UpdateDocumentAsync(doc);
              return Ok(doc);

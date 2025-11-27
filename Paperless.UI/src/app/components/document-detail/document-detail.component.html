@@ -39,7 +39,17 @@
         <!-- Tab 2: KI Zusammenfassung (Platzhalter für Sprint 5) -->
         <mat-tab label="KI Zusammenfassung">
           <div class="text-content">
-            <p><em>Hier erscheint bald die Zusammenfassung von Gemini...</em></p>
+            <div *ngIf="document.summary; else noSummary">
+              <p class="summary-text">{{ document.summary }}</p>
+            </div>
+            <ng-template #noSummary>
+              <div class="empty-state">
+                <mat-icon>auto_awesome</mat-icon>
+                <p>Noch keine Zusammenfassung generiert.</p>
+                <small *ngIf="document.content">KI arbeitet daran...</small>
+                <small *ngIf="!document.content">Warte auf OCR...</small>
+              </div>
+            </ng-template>
           </div>
         </mat-tab>
       </mat-tab-group>

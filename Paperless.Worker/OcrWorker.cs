@@ -108,6 +108,28 @@ public class OcrWorker : BackgroundService
                 // 3. Log Output
                 _logger.LogInformation("OCR Ergebnis für {DocId}: {Result}", docId, textResult.Substring(0, Math.Min(100, textResult.Length)) + "...");
 
+                // 4. Leite an Gemini weiter
+                _logger.LogInformation("Leite Dokument an GenAI Worker weiter...");
+
+                // Wir nutzen denselben Channel und dieselbe Connection, das ist effizient
+                var aiQueueName = "documents.to_process_ai";
+
+                // Queue sicherstellen
+                await _channel.QueueDeclareAsync(queue: aiQueueName, durable: true, exclusive: false, autoDelete: false);
+
+                var aiMessage = JsonSerializer.Serialize(new { DocumentId = docId });
+                var aiBody = Encoding.UTF8.GetBytes(aiMessage);
+
+                var props = new BasicProperties { DeliveryMode = DeliveryModes.Persistent };
+
+                await _channel.BasicPublishAsync(
+                    exchange: "", // Default Exchange
+                    routingKey: aiQueueName, // Direkt in die Queue
+                    mandatory: false, 
+                    basicProperties: props, 
+                    body: aiBody
+                );
+
                 if (File.Exists(tempFilePath)) File.Delete(tempFilePath);
 
                 await _channel.BasicAckAsync(ea.DeliveryTag, false);

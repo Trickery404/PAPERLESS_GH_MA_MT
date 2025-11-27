@@ -17,7 +17,7 @@
             {
                 var db = scopedProvider.GetRequiredService<PaperlessDbContext>();
                 // Apply migrations
-                db.Database.Migrate();
+                //db.Database.Migrate();
 
                 if (!db.Documents.Any())
                 {

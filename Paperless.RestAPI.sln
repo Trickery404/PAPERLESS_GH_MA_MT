@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.Messaging", "Pape
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.Worker", "Paperless.Worker\Paperless.Worker.csproj", "{F591ADE5-D78D-4877-8D37-D06DA4668138}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.GenAIWorker", "Paperless.GenAIWorker\Paperless.GenAIWorker.csproj", "{C5231315-06D6-46B2-9C7C-91D554BD033E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -94,6 +96,18 @@ Global
 		{F591ADE5-D78D-4877-8D37-D06DA4668138}.Release|x64.Build.0 = Release|Any CPU
 		{F591ADE5-D78D-4877-8D37-D06DA4668138}.Release|x86.ActiveCfg = Release|Any CPU
 		{F591ADE5-D78D-4877-8D37-D06DA4668138}.Release|x86.Build.0 = Release|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Debug|x64.Build.0 = Debug|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Debug|x86.Build.0 = Debug|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Release|x64.ActiveCfg = Release|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Release|x64.Build.0 = Release|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Release|x86.ActiveCfg = Release|Any CPU
+		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -100,6 +100,22 @@ services:
       - minio_data:/data
     restart: unless-stopped
 
+  # --- DER NEUE KI WORKER ---
+  genai-worker:
+    container_name: paperless-genai-worker
+    build:
+      context: .
+      dockerfile: Paperless.GenAIWorker/Dockerfile
+    environment:
+      - RabbitMQ__Host=${RABBITMQ_HOST}
+      - RabbitMQ__Username=${RABBITMQ_USER}
+      - RabbitMQ__Password=${RABBITMQ_PASS}
+      - Gemini__ApiKey=${GEMINI_KEY}
+    depends_on:
+      - rabbitmq
+      - rest-api
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   minio_data:  

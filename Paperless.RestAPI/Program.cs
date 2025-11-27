@@ -62,6 +62,23 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
     // In development, seed the database with initial data.
+    using (var scope = app.Services.CreateScope())
+    {
+        var services = scope.ServiceProvider;
+        try 
+        {
+            var context = services.GetRequiredService<PaperlessDbContext>();
+            // Löscht die alte DB (um Konflikte zu vermeiden)
+            //context.Database.EnsureDeleted();
+            // Erstellt die DB neu basierend auf deinen C# Klassen (inkl. Summary Spalte!)
+            context.Database.EnsureCreated();
+        }
+        catch (Exception ex)
+        {
+            var logger = services.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "Fehler beim Erstellen der Datenbank.");
+        }
+    }
     DatabaseSeeder.SeedDatabase(app.Services);
 }
 

@@ -104,18 +104,13 @@ namespace Paperless.RestAPI.BL.Services
             try
             {
                 var dalDocument = _mapper.Map<Dal.Document>(document);
-                // Achtung: EF Core braucht oft Tracking. Wir machen es hier einfach:
-                // Wir laden das existierende DAL Objekt und updaten die Felder.
                 var existingDoc = await _documentRepository.GetByIdAsync(document.Id);
                 if (existingDoc != null)
                 {
                     existingDoc.Title = document.Title;
-                    existingDoc.Content = document.Content; // Hier kommt der OCR Text rein
-                    // Update Methode im Repository fehlt noch, wir nutzen einen Workaround oder erweitern Repo
-                    // Da wir Repository Pattern haben, sollten wir das Repo erweitern.
-                    // Aber für jetzt hacken wir es kurz über das Repo-Interface oder Context.
-                    // Sauberer Weg: Repo Update Methode.
-                    await _documentRepository.UpdateAsync(existingDoc); // Das müssen wir im Repo hinzufügen!
+                    existingDoc.Content = document.Content;
+                    existingDoc.Summary = document.Summary;
+                    await _documentRepository.UpdateAsync(existingDoc);
                 }
             }
             catch (Exception ex)
