@@ -18,13 +18,15 @@ namespace Paperless.RestAPI.BL.Services
         private readonly IMapper _mapper;
         private readonly ILogger<DocumentService> _logger;
         private readonly MinioStorageService _storageService;
+        private readonly ElasticSearchService _elasticSearchService;
 
-        public DocumentService(IDocumentRepository documentRepository, IMapper mapper, ILogger<DocumentService> logger, MinioStorageService storageService)
+        public DocumentService(IDocumentRepository documentRepository, IMapper mapper, ILogger<DocumentService> logger, MinioStorageService storageService, ElasticSearchService elasticSearchService)
         {
             _documentRepository = documentRepository;
             _mapper = mapper;
             _logger = logger;
             _storageService = storageService;
+            _elasticSearchService = elasticSearchService;
         }
 
         public async Task<Bl.Document> CreateDocumentAsync(string? title, IFormFile file)
@@ -126,6 +128,27 @@ namespace Paperless.RestAPI.BL.Services
             // Wir nutzen den MinioStorageService, um den Stream zu holen
             // Dafür müssen wir den MinioService erweitern, um GetFile zu unterstützen
             return await _storageService.GetFileStreamAsync($"{id}.pdf");
+        }
+
+        public async Task<IEnumerable<Bl.Document>> SearchDocumentsAsync(string query)
+        {
+            var ids = await _elasticSearchService.SearchDocumentsAsync(query);
+
+            if (!ids.Any())
+            {
+                return new List<Bl.Document>();
+            }
+
+            var results = new List<Bl.Document>();
+            foreach (var id in ids)
+            {
+                var doc = await GetDocumentByIdAsync(id);
+                if (doc != null)
+                {
+                    results.Add(doc);
+                }
+            }
+            return results;
         }
     }
 }

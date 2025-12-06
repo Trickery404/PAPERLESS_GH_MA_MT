@@ -33,4 +33,4 @@ COPY --from=publish /app/publish .
 # Wait script for RabbitMQ to start, otherwise RestAPI thinks RabbitMQ is down and throws errors.
 COPY wait-for-it.sh /app/wait-for-it.sh
 RUN sed -i 's/\r$//' /app/wait-for-it.sh && chmod +x /app/wait-for-it.sh
-ENTRYPOINT ["/app/wait-for-it.sh", "rabbitmq:5672", "--", "dotnet", "Paperless.RestAPI.dll"]
+ENTRYPOINT ["/app/wait-for-it.sh", "rabbitmq:5672", "-t", "90", "--", "dotnet", "Paperless.RestAPI.dll"]
