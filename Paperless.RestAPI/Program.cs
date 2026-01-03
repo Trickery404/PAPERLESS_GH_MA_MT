@@ -25,12 +25,34 @@ builder.Services.AddAutoMapper(cfg =>
 // API Controller Layer & Swagger
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    // Use custom schema IDs to prevent conflicts between types with the same name.
+    // Example: BL.Entities.Document -> "BlDocument", Models.Document -> "DalDocument"
+    options.CustomSchemaIds(type =>
+    {
+        // We only care about types in these specific namespaces
+        if (type.Namespace == "Paperless.RestAPI.BL.Entities")
+        {
+            return $"Bl{type.Name}";
+        }
+        if (type.Namespace == "Paperless.RestAPI.Models")
+        {
+            return $"Dal{type.Name}";
+        }
+
+        // For all other types, use the default behavior
+        return type.Name;
+    });
+});
 
 // Messaging (RabbitMQ)
 builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection("RabbitMq"));
 builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>(); // Register the service via its interface
-builder.Services.AddHostedService<RabbitMqConsumer>();
+//builder.Services.AddHostedService<RabbitMqConsumer>();
+
+builder.Services.AddScoped<Paperless.RestAPI.BL.Services.MinioStorageService>();
+builder.Services.AddScoped<Paperless.RestAPI.BL.Services.ElasticSearchService>();
 
 var app = builder.Build();
 
@@ -41,6 +63,23 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
     // In development, seed the database with initial data.
+    using (var scope = app.Services.CreateScope())
+    {
+        var services = scope.ServiceProvider;
+        try 
+        {
+            var context = services.GetRequiredService<PaperlessDbContext>();
+            // Löscht die alte DB (um Konflikte zu vermeiden)
+            //context.Database.EnsureDeleted();
+            // Erstellt die DB neu basierend auf deinen C# Klassen (inkl. Summary Spalte!)
+            context.Database.EnsureCreated();
+        }
+        catch (Exception ex)
+        {
+            var logger = services.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "Fehler beim Erstellen der Datenbank.");
+        }
+    }
     DatabaseSeeder.SeedDatabase(app.Services);
 }
 

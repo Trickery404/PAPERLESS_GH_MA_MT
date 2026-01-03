@@ -13,5 +13,6 @@ namespace Paperless.RestAPI.DAL.Repositories
         Task<IEnumerable<Document>> GetAllAsync();
         // Deletes a given document from the data store.
         Task DeleteAsync(Document document);
+        Task UpdateAsync(Document document);
     }
 }

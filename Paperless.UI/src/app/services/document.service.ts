@@ -14,8 +14,12 @@ export class DocumentService {
   constructor(private http: HttpClient) { }
 
   // Fetches all documents from the API.
-  getDocuments() {
-    return this.http.get<Document[]>(`${this.baseUrl}/Documents`);
+  getDocuments(searchTerm?: string) {
+    let url = `${this.baseUrl}/Documents`;
+    if (searchTerm) {
+      url += `?search=${encodeURIComponent(searchTerm)}`;
+    }
+    return this.http.get<Document[]>(url);
   }
 
   // Fetches a single document by its ID.
@@ -39,4 +43,7 @@ export class DocumentService {
     return this.http.delete(`${this.baseUrl}/Documents/${id}`);
   }
 
+  getDocumentUrl(id: string): string {
+    return `${this.baseUrl}/Documents/${id}/download`;
+  }
 }

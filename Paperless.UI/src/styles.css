@@ -1,33 +1,36 @@
-/* You can add global styles to this file, and also import other style files */
-/* Angular Material prebuilt theme (choose one) */
+/* Angular Material Theme */
 @import "@angular/material/prebuilt-themes/indigo-pink.css";
+/* Google Fonts importieren */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Roboto:wght@300;400;500&display=swap');
 
-
-/* Optional: global page background to match toolbar */
 html, body {
   height: 100%;
   margin: 0;
 }
 
 body {
-  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
-  background: #f3f6fa; /* oder deine Wunschfarbe */
+  /* "Inter" ist moderner als Roboto, wir nutzen es als Hauptschrift */
+  font-family: 'Inter', 'Roboto', sans-serif;
+  /* Ein sehr helles Grau-Blau als Hintergrund für die ganze App */
+  background-color: #f3f6f8;
+  color: #1e293b; /* Dunkles Schiefergrau statt hartem Schwarz für Text */
+  -webkit-font-smoothing: antialiased;
 }
 
-
-h1 {
-  color: #1976d2;
+/* Globale Scrollbar Verschönerung */
+::-webkit-scrollbar {
+  width: 8px;
 }
 
-ul li {
-  padding: 1rem;
-  border-radius: 8px;
-  background: white;
-  margin-bottom: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-li:hover {
-  background: #e3f2fd;
-  cursor: pointer;
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
 }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }

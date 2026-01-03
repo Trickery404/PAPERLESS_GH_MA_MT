@@ -54,5 +54,10 @@ namespace Paperless.RestAPI.DAL.Repositories
                 throw new RepositoryException("Fehler beim Löschen aus der Datenbank.", ex);
             }
         }
+        public async Task UpdateAsync(Document document)
+        {
+            _context.Documents.Update(document);
+            await _context.SaveChangesAsync();
+        }
     }
 }

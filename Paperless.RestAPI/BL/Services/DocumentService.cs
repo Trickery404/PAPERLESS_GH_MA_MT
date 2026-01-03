@@ -17,12 +17,16 @@ namespace Paperless.RestAPI.BL.Services
         private readonly IDocumentRepository _documentRepository;
         private readonly IMapper _mapper;
         private readonly ILogger<DocumentService> _logger;
+        private readonly MinioStorageService _storageService;
+        private readonly ElasticSearchService _elasticSearchService;
 
-        public DocumentService(IDocumentRepository documentRepository, IMapper mapper, ILogger<DocumentService> logger)
+        public DocumentService(IDocumentRepository documentRepository, IMapper mapper, ILogger<DocumentService> logger, MinioStorageService storageService, ElasticSearchService elasticSearchService)
         {
             _documentRepository = documentRepository;
             _mapper = mapper;
             _logger = logger;
+            _storageService = storageService;
+            _elasticSearchService = elasticSearchService;
         }
 
         public async Task<Bl.Document> CreateDocumentAsync(string? title, IFormFile file)
@@ -38,6 +42,13 @@ namespace Paperless.RestAPI.BL.Services
                     Content = "" // Content is expected to be processed later by another service.
                 };
                 
+                string objectName = $"{newBlDocument.Id}.pdf"; 
+            
+                using (var stream = file.OpenReadStream())
+                {
+                     await _storageService.UploadFileAsync(stream, objectName, file.ContentType);
+                }
+
                 var newDalDocument = _mapper.Map<Dal.Document>(newBlDocument);
                 await _documentRepository.AddAsync(newDalDocument);
 
@@ -89,6 +100,55 @@ namespace Paperless.RestAPI.BL.Services
                 _logger.LogError(ex, "Fehler in der Repository-Schicht beim Löschen des Dokuments mit ID {DocumentId}.", id);
                 throw new BusinessLogicException("Fehler in der Geschäftslogik beim Löschen des Dokuments.", ex);
             }
+        }
+        public async Task UpdateDocumentAsync(Bl.Document document)
+        {
+            try
+            {
+                var dalDocument = _mapper.Map<Dal.Document>(document);
+                var existingDoc = await _documentRepository.GetByIdAsync(document.Id);
+                if (existingDoc != null)
+                {
+                    existingDoc.Title = document.Title;
+                    existingDoc.Content = document.Content;
+                    existingDoc.Summary = document.Summary;
+                    await _documentRepository.UpdateAsync(existingDoc);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Fehler beim Update des Dokuments");
+                throw;
+            }
+        }
+
+        // --- NEU: Get File ---
+        public async Task<Stream?> GetDocumentFileAsync(Guid id)
+        {
+            // Wir nutzen den MinioStorageService, um den Stream zu holen
+            // Dafür müssen wir den MinioService erweitern, um GetFile zu unterstützen
+            return await _storageService.GetFileStreamAsync($"{id}.pdf");
+        }
+
+        public async Task<IEnumerable<Bl.Document>> SearchDocumentsAsync(string query)
+        {
+            var ids = await _elasticSearchService.SearchDocumentsAsync(query);
+
+            if (!ids.Any())
+            {
+                return new List<Bl.Document>();
+            }
+
+            var results = new List<Bl.Document>();
+            foreach (var id in ids)
+            {
+                var doc = await GetDocumentByIdAsync(id);
+                if (doc != null)
+                {
+                    results.Add(doc);
+                }
+            }
+            return results;
         }
     }
 }

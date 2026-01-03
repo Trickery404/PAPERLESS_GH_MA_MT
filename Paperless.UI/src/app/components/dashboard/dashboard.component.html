@@ -2,8 +2,11 @@
   <mat-toolbar color="primary" class="dashboard-toolbar">
     <span class="toolbar-title">📄 Paperless Dashboard</span>
     <span class="spacer"></span>
-    <button mat-icon-button (click)="openUploadDialog()">
-      <mat-icon>upload_file</mat-icon>
+
+    <!-- ÄNDERUNG 4: Großer Upload Button statt nur Icon -->
+    <button mat-raised-button color="accent" (click)="openUploadDialog()" class="upload-btn">
+      <mat-icon>cloud_upload</mat-icon>
+      Dokument hochladen
     </button>
   </mat-toolbar>
 
@@ -19,14 +22,28 @@
 
   <div class="content-section" *ngIf="!loading; else loadingSpinner">
     <mat-card *ngFor="let doc of documents" class="document-card" (click)="openDocument(doc.id)">
-      <mat-card-title>{{ doc.title }}</mat-card-title>
-      <mat-card-subtitle>{{ doc.createdAt | date:'short' }}</mat-card-subtitle>
-      <mat-card-content>
-        <p>{{ doc.content | slice:0:100 }}...</p>
-      </mat-card-content>
-      <mat-card-actions>
-        <button mat-button color="primary">Details</button>
-        <button mat-button color="warn" (click)="deleteDocument(doc.id); $event.stopPropagation()">Löschen</button>
+
+      <!-- ÄNDERUNG 2: Padding ist jetzt im CSS geregelt -->
+      <div class="card-content-wrapper">
+        <mat-card-title>{{ doc.title }}</mat-card-title>
+        <mat-card-subtitle>{{ doc.createdAt | date:'mediumDate' }} • {{ doc.createdAt | date:'shortTime' }}</mat-card-subtitle>
+
+        <mat-card-content>
+          <!-- Slice auf 150 erhöht für mehr Text -->
+          <p class="preview-text">{{ doc.content | slice:0:150 }}<span *ngIf="(doc.content?.length ?? 0) > 150">...</span></p>
+        </mat-card-content>
+      </div>
+
+      <!-- ÄNDERUNG 3: Echte Buttons statt Text -->
+      <mat-card-actions align="end">
+        <!-- Löschen: Umrandet, rot -->
+        <button mat-stroked-button color="warn" (click)="deleteDocument(doc.id); $event.stopPropagation()">
+          Löschen
+        </button>
+        <!-- Details: Gefüllt, primärfarbe -->
+        <button mat-flat-button color="primary">
+          Details
+        </button>
       </mat-card-actions>
     </mat-card>
   </div>

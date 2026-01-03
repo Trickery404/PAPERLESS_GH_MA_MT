@@ -7,6 +7,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTabsModule } from '@angular/material/tabs';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-document-detail',
@@ -18,7 +20,8 @@ import { MatIconModule } from '@angular/material/icon';
     MatCardModule,
     MatProgressSpinnerModule,
     MatButtonModule,
-    MatIconModule
+    MatIconModule,
+    MatTabsModule
   ],
   templateUrl: './document-detail.component.html',
   styleUrls: ['./document-detail.component.css']
@@ -30,14 +33,22 @@ export class DocumentDetailComponent implements OnInit {
   loading = true;
   // Holds an error message to display to the user.
   error: string | null = null;
+  pdfUrl: SafeResourceUrl | null = null;
 
-  constructor(private route: ActivatedRoute, private documentService: DocumentService) { }
+  constructor(
+    private route: ActivatedRoute,
+    private documentService: DocumentService,
+    private sanitizer: DomSanitizer
+  ) { }
 
   ngOnInit() {
     // Get the document ID from the current URL route parameters.
     const id = this.route.snapshot.paramMap.get('id');
 
     if (id) {
+      const rawUrl = this.documentService.getDocumentUrl(id);
+      this.pdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl);
+
       this.documentService.getDocument(id).subscribe({
         next: (doc) => {
           this.document = doc;

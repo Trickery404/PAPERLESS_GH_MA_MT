@@ -15,12 +15,40 @@ services:
       - RabbitMQ__Exchange=${RABBITMQ_EXCHANGE}
       - RabbitMQ__Queue=${RABBITMQ_QUEUE}
       - RabbitMQ__RoutingKey=${RABBITMQ_ROUTING_KEY}
+      - MinIO__Endpoint=${MINIO_ENDPOINT}
+      - MinIO__AccessKey=${MINIO_ACCESSKEY}
+      - MinIO__SecretKey=${MINIO_SECRETKEY}
+      - MinIO__BucketName=${MINIO_BUCKETNAME}
+      - ElasticSearch__Uri=http://elasticsearch:9200
     depends_on:
       - postgres-db
       - rabbitmq
+      - elasticsearch
     restart: unless-stopped
     ports:
       - "8081:8081"
+
+
+  worker:
+    container_name: paperless-worker
+    build:
+      context: .
+      dockerfile: Paperless.Worker/Dockerfile
+    environment:
+      - RabbitMQ__Host=${RABBITMQ_HOST}
+      - RabbitMQ__Username=${RABBITMQ_USER}
+      - RabbitMQ__Password=${RABBITMQ_PASS}
+      - RabbitMQ__Queue=${RABBITMQ_QUEUE}
+      # MinIO Config
+      - MinIO__Endpoint=${MINIO_ENDPOINT}
+      - MinIO__AccessKey=${MINIO_ACCESSKEY}
+      - MinIO__SecretKey=${MINIO_SECRETKEY}
+      - MinIO__BucketName=${MINIO_BUCKETNAME}
+      - ElasticSearch__Uri=http://elasticsearch:9200
+    depends_on:
+      - rabbitmq
+      - minio
+      - elasticsearch
 
   postgres-db:
     image: postgres:15-alpine
@@ -39,6 +67,18 @@ services:
   # image: redis:7-alpine
   #  container_name: paperless-redis
   #  restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: paperless-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@paperless.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres-db
+    restart: unless-stopped
 
   gateway:
     container_name: paperless-gateway
@@ -61,6 +101,63 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
     restart: unless-stopped
-    
+
+  minio:
+    image: minio/minio
+    container_name: paperless-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESSKEY}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRETKEY}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
+  # --- DER NEUE KI WORKER ---
+  genai-worker:
+    container_name: paperless-genai-worker
+    build:
+      context: .
+      dockerfile: Paperless.GenAIWorker/Dockerfile
+    environment:
+      - RabbitMQ__Host=${RABBITMQ_HOST}
+      - RabbitMQ__Username=${RABBITMQ_USER}
+      - RabbitMQ__Password=${RABBITMQ_PASS}
+      - Gemini__ApiKey=${GEMINI_KEY}
+    depends_on:
+      - rabbitmq
+      - rest-api
+    restart: unless-stopped
+  
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.16.0
+    container_name: paperless-elasticsearch
+    ports:
+      - "9200:9200"
+    environment:
+      - xpack.security.enabled=false
+      - discovery.type=single-node
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.16.0
+    container_name: paperless-kibana
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    environment:
+      - ELASTICSEARCH_URL=http://localhost:9200
+    restart: unless-stopped
+
+
+
 volumes:
   postgres_data:
+  minio_data:
+  elasticsearch-data:

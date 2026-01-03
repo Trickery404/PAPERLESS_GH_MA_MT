@@ -30,6 +30,10 @@ namespace Paperless.RestAPI.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task <IActionResult> UploadDocument([FromForm] DocumentUploadRequest request)
         {
+            if (request.File.ContentType != "application/pdf")
+            {
+                return BadRequest("Nur PDF-Dateien sind erlaubt.");
+            }
             try
             {
                 _logger.LogInformation("Upload-Anfrage für Datei '{FileName}' erhalten.", request.File.FileName);
@@ -60,13 +64,20 @@ namespace Paperless.RestAPI.Controllers
             }
         }
 
-        // GET api/documents
-        // Gets a list of all documents.
         [HttpGet]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<BL.Entities.Document>))]
-        public async Task<IActionResult> GetDocuments()
+        public async Task<IActionResult> GetDocuments([FromQuery] string? search = null)
         {
-            var documents = await _documentService.GetDocumentsAsync();
+            IEnumerable<BL.Entities.Document> documents;
+
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                documents = await _documentService.GetDocumentsAsync();
+            }
+            else
+            {
+                documents = await _documentService.SearchDocumentsAsync(search);
+            }
+
             return Ok(documents);
         }
 
@@ -100,6 +111,34 @@ namespace Paperless.RestAPI.Controllers
             }
 
             return NoContent();
+        }
+
+        // PATCH api/documents/{id}
+        // Wird vom Worker aufgerufen, um OCR Text zu speichern
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> UpdateDocument(Guid id, [FromBody] DocumentUpdateDto dto) 
+        {
+             var doc = await _documentService.GetDocumentByIdAsync(id);
+             if (doc == null) return NotFound();
+             
+             if (dto.Title != null) doc.Title = dto.Title;
+             if (dto.Content != null) doc.Content = dto.Content;
+             // NEU:
+             if (dto.Summary != null) doc.Summary = dto.Summary;
+             
+             await _documentService.UpdateDocumentAsync(doc);
+             return Ok(doc);
+        }
+
+        // GET api/documents/{id}/download
+        // Für das Frontend zur Anzeige des PDFs
+        [HttpGet("{id}/download")]
+        public async Task<IActionResult> DownloadDocument(Guid id)
+        {
+            var stream = await _documentService.GetDocumentFileAsync(id);
+            if (stream == null) return NotFound();
+            
+            return File(stream, "application/pdf"); // Wichtig: Mime Type setzen
         }
     }
 }

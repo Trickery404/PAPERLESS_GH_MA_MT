@@ -1,35 +1,59 @@
-<div class="detail-container">
-  <!-- 1. Lade-Zustand -->
-  <div *ngIf="loading" class="state-display">
-    <mat-spinner diameter="50"></mat-spinner>
-    <p>Lade Dokument...</p>
-  </div>
-
-  <!-- 2. Fehler-Zustand -->
-  <div *ngIf="error && !loading" class="state-display">
-    <mat-card class="error-card">
-      <mat-card-title>Fehler</mat-card-title>
-      <mat-card-content>
-        <p>{{ error }}</p>
-        <a mat-stroked-button routerLink="/dashboard">Zurück zum Dashboard</a>
-      </mat-card-content>
-    </mat-card>
-  </div>
-
-  <!-- 3. Erfolgs-Zustand -->
-  <div *ngIf="document && !loading">
-    <a mat-icon-button routerLink="/dashboard" class="back-button" aria-label="Zurück zum Dashboard">
+<div class="detail-container" *ngIf="document && !loading">
+  <!-- Header Zeile -->
+  <div class="header-row">
+    <a mat-icon-button routerLink="/dashboard" aria-label="Zurück">
       <mat-icon>arrow_back</mat-icon>
     </a>
+    <h1>{{ document.title }}</h1>
+  </div>
 
-    <mat-card>
-      <mat-card-header>
-        <mat-card-title>{{ document.title }}</mat-card-title>
-        <mat-card-subtitle>Erstellt am: {{ document.createdAt | date:'fullDate' }} um {{ document.createdAt | date:'shortTime' }}</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content>
-        <p class="content-text">{{ document.content }}</p>
-      </mat-card-content>
-    </mat-card>
+  <!-- 2-Spalten Layout -->
+  <div class="split-view">
+
+    <!-- LINKS: Das PDF (Original) -->
+    <div class="pdf-viewer">
+      <mat-card class="full-height-card">
+        <mat-card-header>
+          <mat-card-title>Original Dokument</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="pdf-content">
+          <!-- Wir nutzen ein Object Tag für PDF Anzeige -->
+          <object [data]="pdfUrl" type="application/pdf" width="100%" height="100%">
+            <p>Ihr Browser kann keine PDFs anzeigen. <a [href]="pdfUrl">Download</a></p>
+          </object>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- RECHTS: Informationen (Tabs für KI & OCR) -->
+    <div class="info-panel">
+      <mat-tab-group>
+        <!-- Tab 1: OCR Text -->
+        <mat-tab label="Erkannter Text (OCR)">
+          <div class="text-content">
+            <p *ngIf="!document.content">Kein Text erkannt oder OCR läuft noch...</p>
+            <pre class="ocr-text">{{ document.content }}</pre>
+          </div>
+        </mat-tab>
+
+        <!-- Tab 2: KI Zusammenfassung (Platzhalter für Sprint 5) -->
+        <mat-tab label="KI Zusammenfassung">
+          <div class="text-content">
+            <div *ngIf="document.summary; else noSummary">
+              <p class="summary-text">{{ document.summary }}</p>
+            </div>
+            <ng-template #noSummary>
+              <div class="empty-state">
+                <mat-icon>auto_awesome</mat-icon>
+                <p>Noch keine Zusammenfassung generiert.</p>
+                <small *ngIf="document.content">KI arbeitet daran...</small>
+                <small *ngIf="!document.content">Warte auf OCR...</small>
+              </div>
+            </ng-template>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+
   </div>
 </div>
