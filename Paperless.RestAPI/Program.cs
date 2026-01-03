@@ -52,6 +52,7 @@ builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>(); // Regis
 //builder.Services.AddHostedService<RabbitMqConsumer>();
 
 builder.Services.AddScoped<Paperless.RestAPI.BL.Services.MinioStorageService>();
+builder.Services.AddScoped<Paperless.RestAPI.BL.Services.ElasticSearchService>();
 
 var app = builder.Build();
 

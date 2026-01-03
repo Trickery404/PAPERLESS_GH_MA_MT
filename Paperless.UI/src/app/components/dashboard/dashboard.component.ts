@@ -54,28 +54,35 @@ export class DashboardComponent implements OnInit {
   }
 
   // Fetches the list of documents from the service and handles the loading state.
-  loadDocuments() {
+  //loadDocuments() {
+  //  this.loading = true;
+  //  this.documentService.getDocuments().subscribe({
+  //    next: (docs) => {
+  //      this.documents = docs;
+  //      this.loading = false;
+  //    },
+  //    error: () => (this.loading = false) // Ensure loading is turned off on error.
+  //  });
+  //}
+
+  // Filters the displayed documents based on the search term (client-side).
+  search() {
+    // Wir rufen IMMER das Backend auf, egal ob Suchbegriff leer oder voll.
+    // Das Backend entscheidet dann (Alles holen vs. Suchen).
     this.loading = true;
-    this.documentService.getDocuments().subscribe({
+    this.documentService.getDocuments(this.searchTerm).subscribe({
       next: (docs) => {
         this.documents = docs;
         this.loading = false;
       },
-      error: () => (this.loading = false) // Ensure loading is turned off on error.
+      error: () => (this.loading = false)
     });
   }
 
-  // Filters the displayed documents based on the search term (client-side).
-  search() {
-    // If the search term is empty, reload the full list from the source.
-    if (!this.searchTerm.trim()) {
-      this.loadDocuments();
-      return;
-    }
-
-    this.documents = this.documents.filter(d =>
-      d.title.toLowerCase().includes(this.searchTerm.toLowerCase())
-    );
+  // loadDocuments kann einfach search() aufrufen (mit leerem Term)
+  loadDocuments() {
+    this.searchTerm = ''; // Reset bei komplettem Reload
+    this.search();
   }
 
   // Navigates to the detail view for the selected document.

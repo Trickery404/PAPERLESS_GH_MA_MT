@@ -64,13 +64,20 @@ namespace Paperless.RestAPI.Controllers
             }
         }
 
-        // GET api/documents
-        // Gets a list of all documents.
         [HttpGet]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<BL.Entities.Document>))]
-        public async Task<IActionResult> GetDocuments()
+        public async Task<IActionResult> GetDocuments([FromQuery] string? search = null)
         {
-            var documents = await _documentService.GetDocumentsAsync();
+            IEnumerable<BL.Entities.Document> documents;
+
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                documents = await _documentService.GetDocumentsAsync();
+            }
+            else
+            {
+                documents = await _documentService.SearchDocumentsAsync(search);
+            }
+
             return Ok(documents);
         }
 

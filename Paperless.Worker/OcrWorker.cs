@@ -18,8 +18,9 @@ public class OcrWorker : BackgroundService
     private readonly IMinioClient _minioClient;
     private IConnection _connection;
     private IChannel _channel;
+    private readonly ElasticSearchService _elasticService;
 
-    public OcrWorker(ILogger<OcrWorker> logger, IConfiguration config)
+    public OcrWorker(ILogger<OcrWorker> logger, IConfiguration config, ElasticSearchService elasticService)
     {
         _logger = logger;
         _config = config;
@@ -29,6 +30,7 @@ public class OcrWorker : BackgroundService
             .WithEndpoint(_config["MinIO:Endpoint"])
             .WithCredentials(_config["MinIO:AccessKey"], _config["MinIO:SecretKey"])
             .Build();
+        _elasticService = elasticService;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -107,6 +109,21 @@ public class OcrWorker : BackgroundService
                 
                 // 3. Log Output
                 _logger.LogInformation("OCR Ergebnis für {DocId}: {Result}", docId, textResult.Substring(0, Math.Min(100, textResult.Length)) + "...");
+
+                try
+                {
+                    _logger.LogInformation("Indexiere Dokument in ElasticSearch...");
+                    await _elasticService.IndexDocumentAsync(new SearchIndexDto
+                    {
+                        Id = Guid.Parse(docId),
+                        Title = docInfo.GetProperty("Title").GetString() ?? "Unbekannt", // Titel müsste in der RabbitMQ Message sein!
+                        Content = textResult
+                    });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Fehler beim Indexieren.");
+                }
 
                 // 4. Leite an Gemini weiter
                 _logger.LogInformation("Leite Dokument an GenAI Worker weiter...");
