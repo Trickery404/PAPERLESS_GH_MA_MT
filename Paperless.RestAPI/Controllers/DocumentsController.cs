@@ -129,7 +129,7 @@ namespace Paperless.RestAPI.Controllers
              await _documentService.UpdateDocumentAsync(doc);
              return Ok(doc);
         }
-
+       
         // GET api/documents/{id}/download
         // Für das Frontend zur Anzeige des PDFs
         [HttpGet("{id}/download")]
@@ -139,6 +139,20 @@ namespace Paperless.RestAPI.Controllers
             if (stream == null) return NotFound();
             
             return File(stream, "application/pdf"); // Wichtig: Mime Type setzen
+        }
+
+        [HttpPatch("{id}/metadata")]
+        public async Task<IActionResult> UpdateMetadata(Guid id, [FromBody] MetadataUpdateDto dto)
+        {
+            try
+            {
+                await _documentService.UpdateMetadataAsync(id, dto.Summary, dto.Tags);
+                return Ok();
+            }
+            catch (BusinessLogicException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
     }
 }

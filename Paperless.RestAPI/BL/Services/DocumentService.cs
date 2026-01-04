@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Paperless.RestAPI.BL.Entities;
 using Paperless.RestAPI.BL.Exceptions;
 using Paperless.RestAPI.BL.Interfaces;
+using Paperless.RestAPI.DAL;
 using Paperless.RestAPI.DAL.Repositories;
 
 // Aliases for clarity between Business Logic (Bl) and Data Access Layer (Dal) models.
@@ -15,14 +17,16 @@ namespace Paperless.RestAPI.BL.Services
     public class DocumentService : IDocumentService
     {
         private readonly IDocumentRepository _documentRepository;
+        private readonly PaperlessDbContext _context;
         private readonly IMapper _mapper;
         private readonly ILogger<DocumentService> _logger;
         private readonly MinioStorageService _storageService;
         private readonly ElasticSearchService _elasticSearchService;
 
-        public DocumentService(IDocumentRepository documentRepository, IMapper mapper, ILogger<DocumentService> logger, MinioStorageService storageService, ElasticSearchService elasticSearchService)
+        public DocumentService(IDocumentRepository documentRepository, PaperlessDbContext context, IMapper mapper, ILogger<DocumentService> logger, MinioStorageService storageService, ElasticSearchService elasticSearchService)
         {
             _documentRepository = documentRepository;
+            _context = context;
             _mapper = mapper;
             _logger = logger;
             _storageService = storageService;
@@ -134,21 +138,66 @@ namespace Paperless.RestAPI.BL.Services
         {
             var ids = await _elasticSearchService.SearchDocumentsAsync(query);
 
-            if (!ids.Any())
-            {
-                return new List<Bl.Document>();
-            }
+            if (!ids.Any()) return new List<Bl.Document>();
 
-            var results = new List<Bl.Document>();
-            foreach (var id in ids)
+            // Wir laden die Dokumente inkl. Tags, damit das Frontend sie anzeigen kann
+            var dalDocs = await _context.Documents
+                .Include(d => d.Tags)
+                .Where(d => ids.Contains(d.Id))
+                .ToListAsync();
+
+            return _mapper.Map<IEnumerable<Bl.Document>>(dalDocs);
+        }
+
+        public async Task UpdateMetadataAsync(Guid id, string summary, List<string> tags)
+        {
+            try
             {
-                var doc = await GetDocumentByIdAsync(id);
-                if (doc != null)
+                _logger.LogInformation("Update Metadaten für Dokument {Id}", id);
+
+                // 1. Dokument inkl. Tags aus der Datenbank laden
+                var dalDocument = await _context.Documents
+                    .Include(d => d.Tags)
+                    .FirstOrDefaultAsync(d => d.Id == id);
+
+                if (dalDocument == null)
                 {
-                    results.Add(doc);
+                    throw new BusinessLogicException($"Dokument mit ID {id} nicht gefunden.", new Exception("Exception"));
                 }
+
+                // 2. Summary aktualisieren
+                dalDocument.Summary = summary;
+
+                // 3. Tags verarbeiten
+                // Wir löschen die alten Verknüpfungen und setzen sie neu
+                dalDocument.Tags.Clear();
+
+                foreach (var tagName in tags)
+                {
+                    // Schauen, ob der Tag global in der DB existiert
+                    var tag = await _context.Tags.FirstOrDefaultAsync(t => t.Name == tagName);
+
+                    if (tag == null)
+                    {
+                        // Tag existiert noch gar nicht -> neu anlegen
+                        tag = new Dal.Tag { Name = tagName, Color = "#007bff" };
+                        _context.Tags.Add(tag);
+                    }
+
+                    // Tag dem Dokument zuweisen
+                    dalDocument.Tags.Add(tag);
+                }
+
+                // 4. Alles speichern
+                await _context.SaveChangesAsync();
+
+                _logger.LogInformation("Metadaten für Dokument {Id} erfolgreich gespeichert.", id);
             }
-            return results;
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Fehler beim Update der Metadaten für Dokument {Id}", id);
+                throw new BusinessLogicException("Metadaten konnten nicht gespeichert werden.", ex);
+            }
         }
     }
 }

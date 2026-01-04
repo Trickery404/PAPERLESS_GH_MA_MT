@@ -117,7 +117,8 @@ public class OcrWorker : BackgroundService
                     {
                         Id = Guid.Parse(docId),
                         Title = docInfo.GetProperty("Title").GetString() ?? "Unbekannt", // Titel müsste in der RabbitMQ Message sein!
-                        Content = textResult
+                        Content = textResult,
+                        Tags = new List<string>()
                     });
                 }
                 catch (Exception ex)

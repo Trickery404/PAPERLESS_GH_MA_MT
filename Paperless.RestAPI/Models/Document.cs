@@ -7,5 +7,7 @@
     public string? Content { get; set; }
     public string? Summary { get; set; }
     public DateTime CreatedAt { get; set; }
-}
+    public virtual ICollection<Tag> Tags { get; set; } = new List<Tag>();
+
+    }
 }

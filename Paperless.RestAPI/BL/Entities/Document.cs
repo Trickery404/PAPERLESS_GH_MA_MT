@@ -8,5 +8,11 @@
         public string? Content { get; set; }
         public string? Summary { get; set; }
         public DateTime CreatedAt { get; set; }
+        public List<Tag> Tags { get; set; } = new();
+    }
+    public class Tag
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
     }
 }

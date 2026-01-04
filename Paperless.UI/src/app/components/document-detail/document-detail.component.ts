@@ -9,18 +9,19 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { MatChipsModule } from '@angular/material/chips'; 
 
 @Component({
   selector: 'app-document-detail',
   standalone: true,
   imports: [
     CommonModule,
-    DatePipe,
     RouterLink,
     MatCardModule,
     MatProgressSpinnerModule,
     MatButtonModule,
     MatIconModule,
+    MatChipsModule,
     MatTabsModule
   ],
   templateUrl: './document-detail.component.html',

@@ -5,7 +5,20 @@
       <mat-icon>arrow_back</mat-icon>
     </a>
     <h1>{{ document.title }}</h1>
+    
   </div>
+    <div class="tag-list" *ngIf="document.tags && document.tags.length > 0">
+      <mat-chip-set>
+        <mat-chip *ngFor="let tag of document.tags" class="custom-tag">
+          {{ tag.name }}
+        </mat-chip>
+      </mat-chip-set>
+    </div>
+
+    <!-- Kleiner Hinweis, falls noch keine Tags da sind -->
+    <div class="tag-placeholder" *ngIf="!document.tags || document.tags.length === 0">
+      <small>Warte auf KI-Tags...</small>
+    </div>
 
   <!-- 2-Spalten Layout -->
   <div class="split-view">

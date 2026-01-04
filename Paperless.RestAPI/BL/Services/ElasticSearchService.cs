@@ -35,7 +35,12 @@ namespace Paperless.RestAPI.BL.Services
                     .Index(IndexName)
                     .Query(q => q
                         .MultiMatch(m => m
-                            .Fields(new[] { "title", "content" })
+                            //.Fields(new[] { "title", "content" , "tags"})
+                            .Fields(new Field[] {
+                                Infer.Field<SearchIndexDto>(f => f.Title),
+                                Infer.Field<SearchIndexDto>(f => f.Content),
+                                Infer.Field<SearchIndexDto>(f => f.Tags)
+                            })
                             .Query(searchTerm)
                             .Fuzziness(new Fuzziness("AUTO"))
                         )
