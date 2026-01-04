@@ -59,6 +59,28 @@ jobs:
             echo "Building $p"
             dotnet build "$p" --configuration Release --no-restore
           done
+  
+  static-analysis:
+    name: Static Code Analysis
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install dotnet-format
+        run: dotnet tool install -g dotnet-format
+      
+      - name: Run code format check
+        run: |
+          set -euo pipefail
+          echo "Running dotnet format check..."
+          dotnet format ./PAPERLESS_GH_MA_MT.sln --verify-no-changes
 
   unit-tests:
     name: Run Unit Tests
