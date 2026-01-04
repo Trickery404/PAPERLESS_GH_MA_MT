@@ -78,7 +78,7 @@ public class OcrWorker : BackgroundService
                 var docInfo = JsonSerializer.Deserialize<JsonElement>(message);
                 string docId = docInfo.GetProperty("DocumentId").GetString();
 
-                // 1. Datei aus MinIO holen
+                // Datei aus MinIO holen
                 string objectName = $"{docId}.pdf";
                 string tempFilePath = Path.GetTempFileName() + ".pdf";
                 string bucketName = _config["MinIO:BucketName"];
@@ -91,7 +91,7 @@ public class OcrWorker : BackgroundService
                 await _minioClient.GetObjectAsync(getObjectArgs);
                 _logger.LogInformation("PDF aus MinIO geladen: {Path}", tempFilePath);
 
-                // 2. OCR Ausführen
+                // OCR Ausführen
                 string textResult = RunTesseract(tempFilePath);
 
                 using (var httpClient = new HttpClient())
@@ -107,7 +107,7 @@ public class OcrWorker : BackgroundService
                         _logger.LogError("Konnte OCR Ergebnis nicht an API senden: {Code}", response.StatusCode);
                 }
                 
-                // 3. Log Output
+                // Log Output
                 _logger.LogInformation("OCR Ergebnis für {DocId}: {Result}", docId, textResult.Substring(0, Math.Min(100, textResult.Length)) + "...");
 
                 try
@@ -126,10 +126,10 @@ public class OcrWorker : BackgroundService
                     _logger.LogError(ex, "Fehler beim Indexieren.");
                 }
 
-                // 4. Leite an Gemini weiter
+                // Leite an Gemini weiter
                 _logger.LogInformation("Leite Dokument an GenAI Worker weiter...");
 
-                // Wir nutzen denselben Channel und dieselbe Connection, das ist effizient
+                // Wir nutzen denselben Channel und dieselbe Connection -> effizienter
                 var aiQueueName = "documents.to_process_ai";
 
                 // Queue sicherstellen
@@ -176,7 +176,7 @@ public class OcrWorker : BackgroundService
         {
             _logger.LogInformation("Konvertiere PDF in Bild...");
 
-            // SCHRITT 1: PDF zu TIFF mit Ghostscript (gs)
+            //  PDF zu TIFF mit Ghostscript (gs)
             // -dNOPAUSE -dBATCH: Keine Interaktion
             // -sDEVICE=tiffg4: Schwarz-Weiß TIFF (gut für Text)
             // -r300: 300 DPI Auflösung (wichtig für OCR Qualität)
@@ -201,7 +201,7 @@ public class OcrWorker : BackgroundService
                 }
             }
 
-            // SCHRITT 2: Tesseract auf das Bild anwenden
+            // Tesseract auf das Bild anwenden
             _logger.LogInformation("Starte OCR auf Bild...");
             
             var tessStartInfo = new ProcessStartInfo

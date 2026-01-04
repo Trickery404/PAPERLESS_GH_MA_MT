@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
         public string Name { get; set; }
-        public string Color { get; set; } // Hex-Code für die UI
+        public string Color { get; set; } // Möglicher Farbcode für später
         public ICollection<Document> Documents { get; set; } = new List<Document>();
     }
 }

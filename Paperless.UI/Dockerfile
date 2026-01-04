@@ -19,10 +19,8 @@ RUN npm run build -- --configuration production
 FROM nginx:stable-alpine
 
 # Optional: Custom nginx configuration für SPA-Fallback
-# Falls du keine eigene brauchst, kannst du diesen Schritt weglassen
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Die gebauten Dateien kopieren
 # Hier den Output-Pfad anpassen, falls angular.json anders heißt
 COPY --from=build /app/dist/paperless-ui/browser /usr/share/nginx/html
 

@@ -37,8 +37,7 @@ public class RabbitMqPublisher : IRabbitMqPublisher, IAsyncDisposable
         _logger = logger;
     }
 
-    // Connects to RabbitMQ and declares the necessary exchange and queue.
-    // This method is thread-safe.
+    // Connects to RabbitMQ and declares the necessary exchange and queue. thread-safe
     public async Task InitializeAsync()
     {
         if (_isInitialized)
@@ -107,7 +106,7 @@ public class RabbitMqPublisher : IRabbitMqPublisher, IAsyncDisposable
         _logger.LogInformation("Message published to {Exchange} with routing key {RoutingKey}", _opts.Exchange, _opts.RoutingKey);
     }
 
-    // Gracefully closes the connection and channel.
+    // closes the connection and channel.
     public async ValueTask DisposeAsync()
     {
         if (_channel != null)

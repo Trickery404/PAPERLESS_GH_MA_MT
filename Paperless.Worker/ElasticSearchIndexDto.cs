@@ -14,7 +14,7 @@ namespace Paperless.Worker
         public string Title { get; set; }
         public string Content { get; set; } // Der OCR Text
        
-        [Keyword(Name = "tags")] // Das Keyword-Attribut sagt ES: Nicht zerteilen!
+        [Keyword(Name = "tags")] 
         public List<string> Tags { get; set; } = new List<string>();
     }
 }

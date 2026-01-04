@@ -16,7 +16,7 @@ namespace Paperless.RestAPI.BL.Interfaces
         Task<bool> DeleteDocumentAsync(Guid id);
         Task UpdateDocumentAsync(Document document); // Um den OCR Text zu speichern
         Task<Stream?> GetDocumentFileAsync(Guid id); // Um das PDF zu laden
-        Task<IEnumerable<Document>> SearchDocumentsAsync(string query);
-        Task UpdateMetadataAsync(Guid id, string summary, List<string> tags);
+        Task<IEnumerable<Document>> SearchDocumentsAsync(string query); //Suche
+        Task UpdateMetadataAsync(Guid id, string summary, List<string> tags); //Update Tags
     }
 }

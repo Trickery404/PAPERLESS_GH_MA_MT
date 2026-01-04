@@ -6,7 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatIconModule } from '@angular/material/icon'; // Wichtig für Icons
+import { MatIconModule } from '@angular/material/icon'; 
 import { DocumentService } from '../../services/document.service';
 
 @Component({

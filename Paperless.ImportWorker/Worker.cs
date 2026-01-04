@@ -1,11 +1,10 @@
-using System.Net.Http.Headers; // <--- WICHTIG: Neu hinzufügen
+using System.Net.Http.Headers;
 using System.Xml.Linq;
 
 namespace Paperless.ImportWorker;
 
 public class Worker : BackgroundService
 {
-    // ... (Konstruktor und ExecuteAsync bleiben gleich) ...
     private readonly ILogger<Worker> _logger;
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _config;
@@ -53,7 +52,7 @@ public class Worker : BackgroundService
 
         try
         {
-            // 1. XML Parsen
+            //  XML Parsen
             var doc = XDocument.Load(xmlFile);
             var root = doc.Element("DocumentImport");
             if (root == null) throw new Exception("Ungültiges XML Format (Root fehlt).");
@@ -63,7 +62,7 @@ public class Worker : BackgroundService
 
             if (string.IsNullOrEmpty(filename)) throw new Exception("Dateiname fehlt im XML.");
 
-            // 2. Das dazugehörige PDF finden
+            //  Das dazugehörige PDF finden
             string pdfPath = Path.Combine(Path.GetDirectoryName(xmlFile)!, filename);
             if (!File.Exists(pdfPath))
             {
@@ -71,15 +70,14 @@ public class Worker : BackgroundService
                 return;
             }
 
-            // 3. Upload an API
+            //  Upload an API
             using var form = new MultipartFormDataContent();
             using var fileStream = File.OpenRead(pdfPath);
             
-            // --- FIX: Content-Type explizit setzen ---
+            // Content-Type explizit setzen
             var streamContent = new StreamContent(fileStream);
             streamContent.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
             form.Add(streamContent, "File", filename);
-            // -----------------------------------------
 
             if (!string.IsNullOrEmpty(title))
             {
@@ -96,10 +94,9 @@ public class Worker : BackgroundService
             }
             else
             {
-                // --- FIX: Fehlergrund auslesen ---
                 var errorBody = await response.Content.ReadAsStringAsync();
                 _logger.LogError("API Upload fehlgeschlagen: {Status} - Antwort: {Error}", response.StatusCode, errorBody);
-                // ---------------------------------
+                
             }
         }
         catch (Exception ex)

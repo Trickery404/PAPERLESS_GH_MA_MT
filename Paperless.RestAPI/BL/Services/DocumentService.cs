@@ -126,7 +126,7 @@ namespace Paperless.RestAPI.BL.Services
             }
         }
 
-        // --- NEU: Get File ---
+        // Get File
         public async Task<Stream?> GetDocumentFileAsync(Guid id)
         {
             // Wir nutzen den MinioStorageService, um den Stream zu holen
@@ -155,7 +155,7 @@ namespace Paperless.RestAPI.BL.Services
             {
                 _logger.LogInformation("Update Metadaten für Dokument {Id}", id);
 
-                // 1. Dokument inkl. Tags aus der Datenbank laden
+                // Dokument inkl. Tags aus der Datenbank laden
                 var dalDocument = await _context.Documents
                     .Include(d => d.Tags)
                     .FirstOrDefaultAsync(d => d.Id == id);
@@ -165,10 +165,10 @@ namespace Paperless.RestAPI.BL.Services
                     throw new BusinessLogicException($"Dokument mit ID {id} nicht gefunden.", new Exception("Exception"));
                 }
 
-                // 2. Summary aktualisieren
+                // Summary aktualisieren
                 dalDocument.Summary = summary;
 
-                // 3. Tags verarbeiten
+                // Tags verarbeiten
                 // Wir löschen die alten Verknüpfungen und setzen sie neu
                 dalDocument.Tags.Clear();
 
@@ -179,7 +179,7 @@ namespace Paperless.RestAPI.BL.Services
 
                     if (tag == null)
                     {
-                        // Tag existiert noch gar nicht -> neu anlegen
+                        // Tag existiert gar nicht -> neu anlegen
                         tag = new Dal.Tag { Name = tagName, Color = "#007bff" };
                         _context.Tags.Add(tag);
                     }
@@ -188,7 +188,7 @@ namespace Paperless.RestAPI.BL.Services
                     dalDocument.Tags.Add(tag);
                 }
 
-                // 4. Alles speichern
+                // Alles speichern
                 await _context.SaveChangesAsync();
 
                 _logger.LogInformation("Metadaten für Dokument {Id} erfolgreich gespeichert.", id);

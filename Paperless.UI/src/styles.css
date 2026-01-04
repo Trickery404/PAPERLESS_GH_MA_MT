@@ -9,15 +9,15 @@ html, body {
 }
 
 body {
-  /* "Inter" ist moderner als Roboto, wir nutzen es als Hauptschrift */
+  /* "Inter" Hauptschrift */
   font-family: 'Inter', 'Roboto', sans-serif;
-  /* Ein sehr helles Grau-Blau als Hintergrund für die ganze App */
+  /*  Hintergrund für die ganze App */
   background-color: #f3f6f8;
-  color: #1e293b; /* Dunkles Schiefergrau statt hartem Schwarz für Text */
+  color: #1e293b; 
   -webkit-font-smoothing: antialiased;
 }
 
-/* Globale Scrollbar Verschönerung */
+/* Globale Scrollbar  */
 ::-webkit-scrollbar {
   width: 8px;
 }

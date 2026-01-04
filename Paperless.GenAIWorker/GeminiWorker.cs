@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
-using Paperless.RestAPI.BL.Services; // WICHTIG: Namespace für den ElasticSearchService und SearchIndexDto
+using Paperless.RestAPI.BL.Services; 
 using Paperless.Worker;
 using ElasticSearchService = Paperless.Worker.ElasticSearchService;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -20,19 +20,18 @@ public class GeminiWorker : BackgroundService
     private readonly ILogger<GeminiWorker> _logger;
     private readonly IConfiguration _config;
     private readonly HttpClient _httpClient;
-    private readonly ElasticSearchService _elasticService; // NEU
+    private readonly ElasticSearchService _elasticService; 
     private IConnection _connection;
     private IChannel _channel;
 
     private const string QueueName = "documents.to_process_ai";
 
-    // Konstruktor erweitert um ElasticSearchService
     public GeminiWorker(ILogger<GeminiWorker> logger, IConfiguration config, HttpClient httpClient, ElasticSearchService elasticService)
     {
         _logger = logger;
         _config = config;
         _httpClient = httpClient;
-        _elasticService = elasticService; // NEU
+        _elasticService = elasticService; 
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -44,7 +43,7 @@ public class GeminiWorker : BackgroundService
             Password = _config["RabbitMQ:Password"]
         };
 
-        // Verbindung zu RabbitMQ (wie gehabt)
+        // Verbindung zu RabbitMQ
         while (_connection == null && !stoppingToken.IsCancellationRequested)
         {
             try
@@ -74,27 +73,25 @@ public class GeminiWorker : BackgroundService
 
                 _logger.LogInformation("KI-Anfrage erhalten für ID: {Id}", docId);
 
-                // 1. Text von der API holen
+                // Text von der API holen
                 string fullText = await FetchDocumentContent(docId);
 
                 if (!string.IsNullOrWhiteSpace(fullText))
                 {
-                    // 2. Gemini nutzen (Summary & Tags generieren)
+                    // Gemini nutzen (Summary & Tags generieren)
                     GeminiResult aiResult = await CallGeminiSdk(fullText);
 
-                    // 3. In PostgreSQL speichern (Zusammenfassung UND Tags)
-                    // Wir nutzen die neue Methode, die beides an den neuen API-Endpunkt schickt
+                    // In PostgreSQL speichern (Zusammenfassung UND Tags)
                     await UpdateDocumentMetadata(docId, aiResult.Summary, aiResult.Tags);
                     _logger.LogInformation("Metadaten (Summary & Tags) für {Id} in DB gespeichert.", docId);
 
-                    // 4. ElasticSearch UPDATE (Variante A)
+                    // ElasticSearch UPDATE 
                     // Wir schreiben das Dokument einfach mit den neuen Tags drüber
                     await _elasticService.IndexDocumentAsync(new SearchIndexDto
                     {
                         Id = Guid.Parse(docId),
                         Content = fullText,
-                        Tags = aiResult.Tags // JETZT sind die Tags in der Suche!
-                        // Title sollte idealerweise auch mit, falls du ihn aus docInfo kriegst
+                        Tags = aiResult.Tags // Damit die Tags in der Suche sind
                     });
                     _logger.LogInformation("ElasticSearch Index für {Id} mit Tags aktualisiert.", docId);
                 }
