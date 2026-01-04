@@ -26,18 +26,70 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-packages-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
+          key: nuget-packages-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/packages.lock.json', '**/*.sln') }}
           restore-keys: |
             nuget-packages-${{ runner.os }}-
 
-      - name: Restore
-        run: dotnet restore
+      - name: Restore solutions or projects
+        shell: bash
+        run: |
+          set -euo pipefail
+          SLN_FILES=($(find . -maxdepth 4 -name "*.sln" -print))
+          if [ ${#SLN_FILES[@]} -gt 0 ]; then
+            echo "Found solution files:"
+            printf '%s\n' "${SLN_FILES[@]}"
+            for s in "${SLN_FILES[@]}"; do
+              echo "Restoring $s"
+              dotnet restore "$s"
+            done
+          else
+            echo "No .sln files found — restoring individual projects"
+            PROJECT_FILES=($(find . -maxdepth 4 -name "*.csproj" -print))
+            for p in "${PROJECT_FILES[@]}"; do
+              echo "Restoring $p"
+              dotnet restore "$p"
+            done
+          fi
 
-      - name: Build
-        run: dotnet build --no-restore --configuration Release
+      - name: Build solutions or projects
+        shell: bash
+        run: |
+          set -euo pipefail
+          SLN_FILES=($(find . -maxdepth 4 -name "*.sln" -print))
+          if [ ${#SLN_FILES[@]} -gt 0 ]; then
+            for s in "${SLN_FILES[@]}"; do
+              echo "Building $s"
+              dotnet build "$s" --no-restore --configuration Release
+            done
+          else
+            PROJECT_FILES=($(find . -maxdepth 4 -name "*.csproj" -print))
+            for p in "${PROJECT_FILES[@]}"; do
+              echo "Building $p"
+              dotnet build "$p" --no-restore --configuration Release
+            done
+          fi
 
-      - name: Run tests
-        run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=tests.trx"
+      - name: Run tests for all test projects
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Prefer solutions; if none, test each project that appears to be a test project (contains 'Test' in name) or run all projects.
+          SLN_FILES=($(find . -maxdepth 4 -name "*.sln" -print))
+          if [ ${#SLN_FILES[@]} -gt 0 ]; then
+            for s in "${SLN_FILES[@]}"; do
+              echo "Running tests in $s"
+              dotnet test "$s" --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=tests.trx"
+            done
+          else
+            TEST_PROJECTS=($(find . -maxdepth 4 -name "*Test*.csproj" -print))
+            if [ ${#TEST_PROJECTS[@]} -eq 0 ]; then
+              TEST_PROJECTS=($(find . -maxdepth 4 -name "*.csproj" -print))
+            fi
+            for t in "${TEST_PROJECTS[@]}"; do
+              echo "Running tests in $t"
+              dotnet test "$t" --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=tests.trx"
+            done
+          fi
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
