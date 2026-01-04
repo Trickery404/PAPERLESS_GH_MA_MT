@@ -92,11 +92,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+      
           # Only include RestAPI.Tests and Worker.Tests for unit testing
           UNIT_TEST_PROJECTS=(
             "./Paperless.RestAPI.Tests/Paperless.RestAPI.Tests.csproj"
             "./Paperless.Worker.Tests/Paperless.Worker.Tests.csproj"
           )
+      
           for t in "${UNIT_TEST_PROJECTS[@]}"; do
             echo "::group::Running tests in $t"
             dotnet test "$t" \
@@ -104,6 +106,8 @@ jobs:
               --verbosity minimal \
               --logger "trx;LogFileName=tests.trx"
             echo "::endgroup::"
+          done
+
       
       - name: Upload test results
         uses: actions/upload-artifact@v4
