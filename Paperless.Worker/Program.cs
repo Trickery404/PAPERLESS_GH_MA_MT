@@ -6,6 +6,7 @@ using Paperless.Worker;
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddSingleton<ElasticSearchService>();
+builder.Services.AddSingleton<IElasticClientAdapter, ElasticClientAdapter>();
 // Hier registrieren wir unseren OCR Worker als Service, der im Hintergrund laufen soll
 builder.Services.AddHostedService<OcrWorker>();
 
