@@ -19,7 +19,7 @@ namespace Paperless.RestAPI.Tests.ControllerTests
         private Mock<IDocumentService> _mockDocumentService;
         private Mock<ILogger<DocumentsController>> _mockLogger;
         private DocumentsController _controller;
-        private Mock<IRabbitMqPublisher> _mockRabbitMqPublisher; 
+        private Mock<IRabbitMqPublisher> _mockRabbitMqPublisher;
 
         [SetUp]
         public void Setup()
@@ -46,11 +46,11 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             _mockDocumentService
                 .Setup(s => s.CreateDocumentAsync(It.IsAny<string>(), It.IsAny<IFormFile>()))
                 .ReturnsAsync(createdDocument);
-            
-            
+
+
             _mockRabbitMqPublisher
                 .Setup(p => p.PublishDocumentForProcessingAsync(It.IsAny<object>()))
-                .Returns(Task.CompletedTask); 
+                .Returns(Task.CompletedTask);
 
             // Act
             var result = await _controller.UploadDocument(request);
@@ -60,7 +60,7 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             var createdResult = result as CreatedAtActionResult;
             Assert.That(createdResult.StatusCode, Is.EqualTo(201));
             Assert.That(createdResult.Value, Is.EqualTo(createdDocument));
-            
+
             // Verify that the message publisher was called exactly once.
             _mockRabbitMqPublisher.Verify(p => p.PublishDocumentForProcessingAsync(It.IsAny<object>()), Times.Once);
         }
@@ -77,7 +77,7 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             _mockDocumentService
                 .Setup(s => s.CreateDocumentAsync(It.IsAny<string>(), It.IsAny<IFormFile>()))
                 .ThrowsAsync(new BusinessLogicException("DB Error", new Exception()));
-            
+
             // Act
             var result = await _controller.UploadDocument(request);
 
@@ -85,12 +85,12 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             Assert.That(result, Is.InstanceOf<ObjectResult>());
             var objectResult = result as ObjectResult;
             Assert.That(objectResult.StatusCode, Is.EqualTo(500));
-            
-            
+
+
             _mockRabbitMqPublisher.Verify(p => p.PublishDocumentForProcessingAsync(It.IsAny<object>()), Times.Never);
         }
 
-        
+
         [Test]
         public async Task GetDocuments_ShouldReturn200OkWithListOfDocuments()
         {
@@ -108,7 +108,7 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             Assert.That(okResult.Value, Is.EqualTo(documents));
         }
 
-        
+
         [Test]
         public async Task GetDocumentById_WhenDocumentExists_Returns200OkWithDocument()
         {
@@ -124,13 +124,13 @@ namespace Paperless.RestAPI.Tests.ControllerTests
             Assert.That(result, Is.InstanceOf<OkObjectResult>());
         }
 
-        
+
         [Test]
         public async Task GetDocumentById_WhenDocumentDoesNotExist_Returns404NotFound()
         {
             // Arrange
             var docId = Guid.NewGuid();
-            
+
             _mockDocumentService.Setup(s => s.GetDocumentByIdAsync(docId)).ReturnsAsync((Document)null);
 
             // Act

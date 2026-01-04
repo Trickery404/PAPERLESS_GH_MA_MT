@@ -16,7 +16,7 @@
             try
             {
                 var db = scopedProvider.GetRequiredService<PaperlessDbContext>();
-               
+
 
                 if (!db.Documents.Any())
                 {

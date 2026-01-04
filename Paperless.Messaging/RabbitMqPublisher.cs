@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 namespace Paperless.Messaging;
+
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -84,7 +85,7 @@ public class RabbitMqPublisher : IRabbitMqPublisher, IAsyncDisposable
         {
             await InitializeAsync();
         }
-        
+
         if (_channel == null)
         {
             throw new InvalidOperationException("RabbitMQ channel not initialized. Call InitializeAsync() first.");

@@ -29,7 +29,7 @@ namespace Paperless.RestAPI.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(Document))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task <IActionResult> UploadDocument([FromForm] DocumentUploadRequest request)
+        public async Task<IActionResult> UploadDocument([FromForm] DocumentUploadRequest request)
         {
             // Basic checks
             if (request == null || request.File == null)
@@ -137,23 +137,23 @@ namespace Paperless.RestAPI.Controllers
         // PATCH api/documents/{id}
         // Wird vom Worker aufgerufen, um OCR Text zu speichern
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateDocument(Guid id, [FromBody] DocumentUpdateDto dto) 
+        public async Task<IActionResult> UpdateDocument(Guid id, [FromBody] DocumentUpdateDto dto)
         {
-             var doc = await _documentService.GetDocumentByIdAsync(id);
-             if (doc == null) return NotFound();
-             
-             if (dto.Title != null) doc.Title = dto.Title;
-             if (dto.Content != null) doc.Content = dto.Content;
-             if (dto.Summary != null) doc.Summary = dto.Summary;
-             if (dto.AccessCount.HasValue) 
-             {
+            var doc = await _documentService.GetDocumentByIdAsync(id);
+            if (doc == null) return NotFound();
+
+            if (dto.Title != null) doc.Title = dto.Title;
+            if (dto.Content != null) doc.Content = dto.Content;
+            if (dto.Summary != null) doc.Summary = dto.Summary;
+            if (dto.AccessCount.HasValue)
+            {
                 doc.AccessCount = dto.AccessCount.Value;
-             }
-             
-             await _documentService.UpdateDocumentAsync(doc);
-             return Ok(doc);
+            }
+
+            await _documentService.UpdateDocumentAsync(doc);
+            return Ok(doc);
         }
-       
+
         // GET api/documents/{id}/download
         // Für das Frontend zur Anzeige des PDFs
         [HttpGet("{id}/download")]
@@ -161,7 +161,7 @@ namespace Paperless.RestAPI.Controllers
         {
             var stream = await _documentService.GetDocumentFileAsync(id);
             if (stream == null) return NotFound();
-            
+
             return File(stream, "application/pdf"); // Type setzen
         }
 

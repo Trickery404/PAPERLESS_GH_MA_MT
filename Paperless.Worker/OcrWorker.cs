@@ -49,14 +49,14 @@ public class OcrWorker : BackgroundService
             {
                 _connection = await factory.CreateConnectionAsync();
                 _channel = await _connection.CreateChannelAsync();
-                
+
                 // Sicherstellen, dass Queue existiert
                 await _channel.QueueDeclareAsync(
-                    queue: _config["RabbitMQ:Queue"], 
-                    durable: true, 
-                    exclusive: false, 
+                    queue: _config["RabbitMQ:Queue"],
+                    durable: true,
+                    exclusive: false,
                     autoDelete: false);
-                
+
                 _logger.LogInformation("Verbindung zu RabbitMQ hergestellt.");
             }
             catch
@@ -98,15 +98,15 @@ public class OcrWorker : BackgroundService
                 {
                     var updateUrl = $"http://rest-api:8081/api/Documents/{docId}";
                     var content = new StringContent(
-                        JsonSerializer.Serialize(new { Content = textResult }), 
-                        Encoding.UTF8, 
+                        JsonSerializer.Serialize(new { Content = textResult }),
+                        Encoding.UTF8,
                         "application/json");
-    
+
                     var response = await httpClient.PatchAsync(updateUrl, content);
-                    if (!response.IsSuccessStatusCode) 
+                    if (!response.IsSuccessStatusCode)
                         _logger.LogError("Konnte OCR Ergebnis nicht an API senden: {Code}", response.StatusCode);
                 }
-                
+
                 // Log Output
                 _logger.LogInformation("OCR Ergebnis für {DocId}: {Result}", docId, textResult.Substring(0, Math.Min(100, textResult.Length)) + "...");
 
@@ -143,8 +143,8 @@ public class OcrWorker : BackgroundService
                 await _channel.BasicPublishAsync(
                     exchange: "", // Default Exchange
                     routingKey: aiQueueName, // Direkt in die Queue
-                    mandatory: false, 
-                    basicProperties: props, 
+                    mandatory: false,
+                    basicProperties: props,
                     body: aiBody
                 );
 
@@ -171,8 +171,8 @@ public class OcrWorker : BackgroundService
     {
         string tempImagePath = inputPath + ".tif";
         string outputPath = inputPath + "_ocr"; // Tesseract hängt selbst .txt an
-        
-        try 
+
+        try
         {
             _logger.LogInformation("Konvertiere PDF in Bild...");
 
@@ -203,7 +203,7 @@ public class OcrWorker : BackgroundService
 
             // Tesseract auf das Bild anwenden
             _logger.LogInformation("Starte OCR auf Bild...");
-            
+
             var tessStartInfo = new ProcessStartInfo
             {
                 FileName = "tesseract",
@@ -225,16 +225,16 @@ public class OcrWorker : BackgroundService
                         return File.ReadAllText(resultFile);
                     }
                 }
-                else 
+                else
                 {
                     string error = tessProcess.StandardError.ReadToEnd();
                     _logger.LogError("Tesseract Fehler: {Error}", error);
                 }
             }
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
-             _logger.LogError(ex, "Konnte OCR Prozess nicht ausführen.");
+            _logger.LogError(ex, "Konnte OCR Prozess nicht ausführen.");
         }
         finally
         {
@@ -242,7 +242,7 @@ public class OcrWorker : BackgroundService
             if (File.Exists(tempImagePath)) File.Delete(tempImagePath);
             if (File.Exists(outputPath + ".txt")) File.Delete(outputPath + ".txt");
         }
-        
+
         return "OCR Failed or Empty";
     }
 }

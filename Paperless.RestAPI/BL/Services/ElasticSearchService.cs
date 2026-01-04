@@ -29,7 +29,7 @@ namespace Paperless.RestAPI.BL.Services
                 var response = await _client.SearchAsync<SearchIndexDto>(s => s
                     .Index(IndexName)
                     .Query(q => q
-                        .MultiMatch(m => m                            
+                        .MultiMatch(m => m
                             .Fields(new Field[] {
                                 Infer.Field<SearchIndexDto>(f => f.Title),
                                 Infer.Field<SearchIndexDto>(f => f.Content),

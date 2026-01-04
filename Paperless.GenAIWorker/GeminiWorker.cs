@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
-using Paperless.RestAPI.BL.Services; 
+using Paperless.RestAPI.BL.Services;
 using Paperless.Worker;
 using ElasticSearchService = Paperless.Worker.ElasticSearchService;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -20,7 +20,7 @@ public class GeminiWorker : BackgroundService
     private readonly ILogger<GeminiWorker> _logger;
     private readonly IConfiguration _config;
     private readonly HttpClient _httpClient;
-    private readonly ElasticSearchService _elasticService; 
+    private readonly ElasticSearchService _elasticService;
     private IConnection _connection;
     private IChannel _channel;
 
@@ -31,7 +31,7 @@ public class GeminiWorker : BackgroundService
         _logger = logger;
         _config = config;
         _httpClient = httpClient;
-        _elasticService = elasticService; 
+        _elasticService = elasticService;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

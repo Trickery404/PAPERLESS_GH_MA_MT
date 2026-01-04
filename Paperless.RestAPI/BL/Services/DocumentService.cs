@@ -45,12 +45,12 @@ namespace Paperless.RestAPI.BL.Services
                     CreatedAt = DateTime.UtcNow,
                     Content = "" // Content is expected to be processed later by another service.
                 };
-                
-                string objectName = $"{newBlDocument.Id}.pdf"; 
-            
+
+                string objectName = $"{newBlDocument.Id}.pdf";
+
                 using (var stream = file.OpenReadStream())
                 {
-                     await _storageService.UploadFileAsync(stream, objectName, file.ContentType);
+                    await _storageService.UploadFileAsync(stream, objectName, file.ContentType);
                 }
 
                 var newDalDocument = _mapper.Map<Dal.Document>(newBlDocument);

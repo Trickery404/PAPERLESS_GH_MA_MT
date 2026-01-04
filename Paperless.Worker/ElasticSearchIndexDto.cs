@@ -13,8 +13,8 @@ namespace Paperless.Worker
         public Guid Id { get; set; }
         public string Title { get; set; }
         public string Content { get; set; } // Der OCR Text
-       
-        [Keyword(Name = "tags")] 
+
+        [Keyword(Name = "tags")]
         public List<string> Tags { get; set; } = new List<string>();
     }
 }

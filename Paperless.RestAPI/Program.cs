@@ -61,7 +61,7 @@ if (app.Environment.IsDevelopment())
     using (var scope = app.Services.CreateScope())
     {
         var services = scope.ServiceProvider;
-        try 
+        try
         {
             var context = services.GetRequiredService<PaperlessDbContext>();
             // Erstellt die DB neu basierend auf deinen C# Klassen 
@@ -87,7 +87,7 @@ try
 {
     using var scope = app.Services.CreateScope();
     var publisher = scope.ServiceProvider.GetRequiredService<IRabbitMqPublisher>();
-    
+
     // We need the concrete implementation to call InitializeAsync, so we cast it.
     if (publisher is RabbitMqPublisher concretePublisher)
     {

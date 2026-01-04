@@ -18,7 +18,7 @@ namespace Paperless.IntegrationTests
             // Wir gehen davon aus, dass docker-compose läuft!!!
             _client = new HttpClient
             {
-                BaseAddress = new Uri("http://localhost:8081") 
+                BaseAddress = new Uri("http://localhost:8081")
             };
         }
 
@@ -28,9 +28,9 @@ namespace Paperless.IntegrationTests
             // Echtes PDF von der Festplatte laden
             // BaseDirectory zeigt auf bin/Debug/net8.0, wo die Datei hin kopiert wurde
             var filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "test.pdf");
-            
+
             // Check ob Datei existiert
-            if (!File.Exists(filePath)) 
+            if (!File.Exists(filePath))
             {
                 throw new FileNotFoundException($"Test-PDF nicht gefunden unter: {filePath}");
             }
@@ -40,7 +40,7 @@ namespace Paperless.IntegrationTests
             pdfContent.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
 
             var multipartContent = new MultipartFormDataContent();
-            multipartContent.Add(pdfContent, "File", "real-test.pdf"); 
+            multipartContent.Add(pdfContent, "File", "real-test.pdf");
             multipartContent.Add(new StringContent("Integration Test Real PDF"), "Title");
 
             // Act: Upload

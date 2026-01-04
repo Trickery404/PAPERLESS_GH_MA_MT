@@ -7,7 +7,7 @@
         public string? Title { get; set; }
         public string? Content { get; set; }
         public string? Summary { get; set; }
-        public int AccessCount { get; set; } = 0; 
+        public int AccessCount { get; set; } = 0;
         public DateTime CreatedAt { get; set; }
         public List<Tag> Tags { get; set; } = new();
     }

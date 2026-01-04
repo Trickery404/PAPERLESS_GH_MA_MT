@@ -1,4 +1,4 @@
-using System.Net.Http.Headers; 
+using System.Net.Http.Headers;
 using System.Xml.Linq;
 
 namespace Paperless.ImportWorker;
@@ -42,7 +42,7 @@ public class Worker : BackgroundService
             {
                 _logger.LogError(ex, "Fehler beim Scan-Vorgang.");
             }
-            
+
             await Task.Delay(10000, stoppingToken);
         }
     }
@@ -59,7 +59,7 @@ public class Worker : BackgroundService
             {
                 _logger.LogInformation("Verarbeite PDF-Import XML: {File}", Path.GetFileName(xmlFile));
                 var root = doc.Root;
-                
+
                 string? filename = root?.Element("Filename")?.Value;
                 string? title = root?.Element("Title")?.Value ?? Path.GetFileNameWithoutExtension(filename);
 
@@ -74,7 +74,7 @@ public class Worker : BackgroundService
 
                 using var form = new MultipartFormDataContent();
                 using var fileStream = File.OpenRead(pdfPath);
-                
+
                 var streamContent = new StreamContent(fileStream);
                 streamContent.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
                 form.Add(streamContent, "File", filename);
@@ -125,14 +125,14 @@ public class Worker : BackgroundService
 
     private void MoveToProcessed(string filePath)
     {
-        try 
+        try
         {
             string fileName = Path.GetFileName(filePath);
             string destPath = Path.Combine(_processedPath, fileName);
-            if(File.Exists(destPath)) File.Delete(destPath);
+            if (File.Exists(destPath)) File.Delete(destPath);
             File.Move(filePath, destPath);
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             _logger.LogError("Konnte Datei nicht verschieben: {Path}", filePath);
         }
@@ -140,20 +140,20 @@ public class Worker : BackgroundService
 
     private async Task UpdateDocumentAccessCount(string docId, int addCount)
     {
-        try 
+        try
         {
             // GET Current
             var getUrl = $"{_apiUrl}/{docId}";
             var getResponse = await _httpClient.GetAsync(getUrl);
-            
-            if(!getResponse.IsSuccessStatusCode) return;
+
+            if (!getResponse.IsSuccessStatusCode) return;
 
             var jsonString = await getResponse.Content.ReadAsStringAsync();
             using var jsonDoc = System.Text.Json.JsonDocument.Parse(jsonString);
-            
+
             int currentCount = 0;
             // Case-Insensitive Property Check
-            if(jsonDoc.RootElement.TryGetProperty("accessCount", out var countProp) || 
+            if (jsonDoc.RootElement.TryGetProperty("accessCount", out var countProp) ||
                jsonDoc.RootElement.TryGetProperty("AccessCount", out countProp))
             {
                 currentCount = countProp.GetInt32();
@@ -163,14 +163,14 @@ public class Worker : BackgroundService
             int newCount = currentCount + addCount;
             var updateDto = new { AccessCount = newCount };
             var content = new StringContent(
-                System.Text.Json.JsonSerializer.Serialize(updateDto), 
-                System.Text.Encoding.UTF8, 
+                System.Text.Json.JsonSerializer.Serialize(updateDto),
+                System.Text.Encoding.UTF8,
                 "application/json");
 
             await _httpClient.PatchAsync(getUrl, content);
             _logger.LogInformation("Updated Doc {Id}: AccessCount {Old} -> {New}", docId, currentCount, newCount);
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             _logger.LogError("Fehler bei UpdateDocumentAccessCount: {Msg}", ex.Message);
         }
