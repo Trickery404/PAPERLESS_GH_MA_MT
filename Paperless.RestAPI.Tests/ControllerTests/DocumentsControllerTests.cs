@@ -70,6 +70,8 @@ namespace Paperless.RestAPI.Tests.ControllerTests
         {
             // Arrange
             var mockFile = new Mock<IFormFile>();
+            mockFile.Setup(f => f.ContentType).Returns("application/pdf");
+            mockFile.Setup(f => f.FileName).Returns("test.pdf");
             var request = new DocumentUploadRequest { File = mockFile.Object };
 
             _mockDocumentService
