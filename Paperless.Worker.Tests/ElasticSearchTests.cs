@@ -37,12 +37,13 @@ namespace Paperless.Worker.Tests
 
             // Logger: expect an Information log that contains the document id (GUID)
             _loggerMock.Setup(l => l.Log(
-                 LogLevel.Information,
-                 It.IsAny<EventId>(),
-                 It.Is<It.IsAnyType>((v, t) =>
-                     v.ToString().Contains(id.ToString())),
-                 It.IsAny<Exception>(),
-                 It.IsAny<Func<It.IsAnyType, Exception, string>>()));
+                LogLevel.Information,
+                It.IsAny<EventId>(),
+                It.Is<It.IsAnyType>((v, t) =>
+                    v.ToString().Contains(id.ToString())),
+                It.IsAny<Exception?>(),
+                It.IsAny<Func<It.IsAnyType, Exception?, string>>()));
+
 
 
             // Act
@@ -77,8 +78,9 @@ namespace Paperless.Worker.Tests
                 It.IsAny<EventId>(),
                 It.Is<It.IsAnyType>((v, t) =>
                     v.ToString().Contains(id.ToString())),
-                It.IsAny<Exception>(),
-                It.IsAny<Func<It.IsAnyType, Exception, string>>()));
+                It.IsAny<Exception?>(),
+                It.IsAny<Func<It.IsAnyType, Exception?, string>>()));
+
 
             // Act
             await _service.IndexDocumentAsync(doc);
@@ -104,15 +106,13 @@ namespace Paperless.Worker.Tests
                 .Setup(a => a.IndexAsync(doc, "documents"))
                 .ReturnsAsync(new ElasticIndexResult(false, debugInfo));
 
-            // Expect an Error log containing the debug information
+            // Correct logger setup for the error case
             _loggerMock.Setup(l => l.Log(
                 LogLevel.Error,
                 It.IsAny<EventId>(),
-                It.Is<It.IsAnyType>((v, t) =>
-                    v.ToString().Contains(debugInfo)),
-                It.IsAny<Exception>(),
-                It.IsAny<Func<It.IsAnyType, Exception, string>>()));
-
+                It.Is<It.IsAnyType>((v, t) => v.ToString().Contains(debugInfo)),
+                It.IsAny<Exception?>(),
+                It.IsAny<Func<It.IsAnyType, Exception?, string>>()));
 
             // Act
             await _service.IndexDocumentAsync(doc);
@@ -121,5 +121,6 @@ namespace Paperless.Worker.Tests
             _adapterMock.Verify(a => a.IndexAsync(doc, "documents"), Times.Once);
             _loggerMock.VerifyAll();
         }
+
     }
 }
