@@ -75,12 +75,13 @@ jobs:
 
       - name: Install dotnet-format
         run: dotnet tool install -g dotnet-format
-
+      
       - name: Run code format check
         run: |
           set -euo pipefail
           echo "Running dotnet format check..."
-          dotnet format --verify-no-changes
+          dotnet format ./Paperless.sln --verify-no-changes
+
 
   unit-tests:
     name: Run Unit Tests
