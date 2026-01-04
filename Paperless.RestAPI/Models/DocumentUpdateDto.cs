@@ -8,5 +8,6 @@
         // Optional: Falls du später auch den Titel im Frontend ändern willst
         public string? Title { get; set; }
         public string? Summary { get; set; }
+        public int? AccessCount { get; set; }
     }
 }
