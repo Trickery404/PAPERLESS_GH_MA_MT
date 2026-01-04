@@ -16,9 +16,7 @@ RUN dotnet publish "Paperless.Worker.csproj" -c Release -o /app/publish /p:UseAp
 FROM mcr.microsoft.com/dotnet/runtime:8.0 AS final
 WORKDIR /app
 
-# --- WICHTIG: Tesseract installieren ---
 RUN apt-get update && apt-get install -y tesseract-ocr libtesseract-dev ghostscript
-# ---------------------------------------
 
 COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "Paperless.Worker.dll"]

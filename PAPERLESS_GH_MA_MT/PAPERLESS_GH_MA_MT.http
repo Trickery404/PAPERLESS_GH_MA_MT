@@ -1,0 +1,6 @@
+@PAPERLESS_GH_MA_MT_HostAddress = http://localhost:5255
+
+GET {{PAPERLESS_GH_MA_MT_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

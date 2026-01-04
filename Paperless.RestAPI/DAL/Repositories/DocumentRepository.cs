@@ -34,7 +34,10 @@ namespace Paperless.RestAPI.DAL.Repositories
         public async Task<Document?> GetByIdAsync(Guid id)
         {
             _logger.LogInformation("Fetching document with ID {DocumentId} from the database.", id);
-            return await _context.Documents.FindAsync(id);
+
+            return await _context.Documents
+                .Include(d => d.Tags) // Lädt die Tags aus der Verknüpfungstabelle
+                .FirstOrDefaultAsync(d => d.Id == id);
         }
         public async Task<IEnumerable<Document>> GetAllAsync()
         {

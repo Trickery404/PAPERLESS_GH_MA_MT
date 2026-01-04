@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Paperless.RestAPI.BL.Entities;
 using Paperless.RestAPI.BL.Exceptions;
 using Paperless.RestAPI.BL.Interfaces;
+using Paperless.RestAPI.DAL;
 using Paperless.RestAPI.DAL.Repositories;
 
 // Aliases for clarity between Business Logic (Bl) and Data Access Layer (Dal) models.
@@ -15,16 +17,20 @@ namespace Paperless.RestAPI.BL.Services
     public class DocumentService : IDocumentService
     {
         private readonly IDocumentRepository _documentRepository;
+        private readonly PaperlessDbContext _context;
         private readonly IMapper _mapper;
         private readonly ILogger<DocumentService> _logger;
         private readonly MinioStorageService _storageService;
+        private readonly ElasticSearchService _elasticSearchService;
 
-        public DocumentService(IDocumentRepository documentRepository, IMapper mapper, ILogger<DocumentService> logger, MinioStorageService storageService)
+        public DocumentService(IDocumentRepository documentRepository, PaperlessDbContext context, IMapper mapper, ILogger<DocumentService> logger, MinioStorageService storageService, ElasticSearchService elasticSearchService)
         {
             _documentRepository = documentRepository;
+            _context = context;
             _mapper = mapper;
             _logger = logger;
             _storageService = storageService;
+            _elasticSearchService = elasticSearchService;
         }
 
         public async Task<Bl.Document> CreateDocumentAsync(string? title, IFormFile file)
@@ -39,12 +45,12 @@ namespace Paperless.RestAPI.BL.Services
                     CreatedAt = DateTime.UtcNow,
                     Content = "" // Content is expected to be processed later by another service.
                 };
-                
-                string objectName = $"{newBlDocument.Id}.pdf"; 
-            
+
+                string objectName = $"{newBlDocument.Id}.pdf";
+
                 using (var stream = file.OpenReadStream())
                 {
-                     await _storageService.UploadFileAsync(stream, objectName, file.ContentType);
+                    await _storageService.UploadFileAsync(stream, objectName, file.ContentType);
                 }
 
                 var newDalDocument = _mapper.Map<Dal.Document>(newBlDocument);
@@ -110,6 +116,7 @@ namespace Paperless.RestAPI.BL.Services
                     existingDoc.Title = document.Title;
                     existingDoc.Content = document.Content;
                     existingDoc.Summary = document.Summary;
+                    existingDoc.AccessCount = document.AccessCount;
                     await _documentRepository.UpdateAsync(existingDoc);
                 }
             }
@@ -120,12 +127,78 @@ namespace Paperless.RestAPI.BL.Services
             }
         }
 
-        // --- NEU: Get File ---
+        // Get File
         public async Task<Stream?> GetDocumentFileAsync(Guid id)
         {
             // Wir nutzen den MinioStorageService, um den Stream zu holen
             // Dafür müssen wir den MinioService erweitern, um GetFile zu unterstützen
             return await _storageService.GetFileStreamAsync($"{id}.pdf");
+        }
+
+        public async Task<IEnumerable<Bl.Document>> SearchDocumentsAsync(string query)
+        {
+            var ids = await _elasticSearchService.SearchDocumentsAsync(query);
+
+            if (!ids.Any()) return new List<Bl.Document>();
+
+            // Wir laden die Dokumente inkl. Tags, damit das Frontend sie anzeigen kann
+            var dalDocs = await _context.Documents
+                .Include(d => d.Tags)
+                .Where(d => ids.Contains(d.Id))
+                .ToListAsync();
+
+            return _mapper.Map<IEnumerable<Bl.Document>>(dalDocs);
+        }
+
+        public async Task UpdateMetadataAsync(Guid id, string summary, List<string> tags)
+        {
+            try
+            {
+                _logger.LogInformation("Update Metadaten für Dokument {Id}", id);
+
+                // Dokument inkl. Tags aus der Datenbank laden
+                var dalDocument = await _context.Documents
+                    .Include(d => d.Tags)
+                    .FirstOrDefaultAsync(d => d.Id == id);
+
+                if (dalDocument == null)
+                {
+                    throw new BusinessLogicException($"Dokument mit ID {id} nicht gefunden.", new Exception("Exception"));
+                }
+
+                // Summary aktualisieren
+                dalDocument.Summary = summary;
+
+                // Tags verarbeiten
+                // Wir löschen die alten Verknüpfungen und setzen sie neu
+                dalDocument.Tags.Clear();
+
+                foreach (var tagName in tags)
+                {
+                    // Schauen, ob der Tag global in der DB existiert
+                    var tag = await _context.Tags.FirstOrDefaultAsync(t => t.Name == tagName);
+
+                    if (tag == null)
+                    {
+                        // Tag existiert gar nicht -> neu anlegen
+                        tag = new Dal.Tag { Name = tagName, Color = "#007bff" };
+                        _context.Tags.Add(tag);
+                    }
+
+                    // Tag dem Dokument zuweisen
+                    dalDocument.Tags.Add(tag);
+                }
+
+                // Alles speichern
+                await _context.SaveChangesAsync();
+
+                _logger.LogInformation("Metadaten für Dokument {Id} erfolgreich gespeichert.", id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Fehler beim Update der Metadaten für Dokument {Id}", id);
+                throw new BusinessLogicException("Metadaten konnten nicht gespeichert werden.", ex);
+            }
         }
     }
 }

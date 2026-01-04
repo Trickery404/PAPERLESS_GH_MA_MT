@@ -48,3 +48,14 @@
   padding: 1rem;
   border-radius: 4px;
 }
+/* Styling für die Chips */
+.custom-tag {
+  background-color: #e0e0e0; /* Hellgrau */
+  font-size: 12px;
+  min-height: 24px !important;
+}
+
+.tag-placeholder {
+  color: #888;
+  font-style: italic;
+}

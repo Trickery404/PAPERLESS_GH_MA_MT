@@ -4,4 +4,10 @@ export interface Document {
   content: string;
   summary?: string;
   createdAt: string;
+  tags?: Tag[];
+}
+export interface Tag {
+  id: number;
+  name: string;
+  color?: string;
 }

@@ -6,13 +6,19 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>dotnet-Paperless.GenAIWorker-cdbce198-4476-439d-88a4-0b47b502dc5d</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+	<ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Google.GenAI" Version="0.6.0" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.8" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.0" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
     <PackageReference Include="RabbitMQ.Client" Version="7.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Paperless.RestAPI\Paperless.RestAPI.csproj" />
+    <ProjectReference Include="..\Paperless.Worker\Paperless.Worker.csproj" />
   </ItemGroup>
 </Project>

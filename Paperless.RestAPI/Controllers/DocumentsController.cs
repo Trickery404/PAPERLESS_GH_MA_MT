@@ -4,6 +4,7 @@ using Paperless.RestAPI.Models;
 using Paperless.RestAPI.BL.Interfaces;
 using Paperless.RestAPI.BL.Exceptions;
 using Paperless.Messaging;
+using System;
 
 namespace Paperless.RestAPI.Controllers
 {
@@ -28,17 +29,37 @@ namespace Paperless.RestAPI.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(Document))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task <IActionResult> UploadDocument([FromForm] DocumentUploadRequest request)
+        public async Task<IActionResult> UploadDocument([FromForm] DocumentUploadRequest request)
         {
-            if (request.File.ContentType != "application/pdf")
+            // Basic checks
+            if (request == null || request.File == null)
             {
-                return BadRequest("Nur PDF-Dateien sind erlaubt.");
+                return BadRequest("File is required.");
             }
+
+            var contentType = request.File.ContentType;
+            var fileName = request.File.FileName;
+
+            if (!string.IsNullOrWhiteSpace(contentType))
+            {
+                if (!string.Equals(contentType, "application/pdf", StringComparison.OrdinalIgnoreCase))
+                {
+                    return BadRequest("Nur PDF-Dateien sind erlaubt.");
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(fileName))
+            {
+                if (!fileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                {
+                    return BadRequest("Nur PDF-Dateien sind erlaubt.");
+                }
+            }
+
             try
             {
                 _logger.LogInformation("Upload-Anfrage für Datei '{FileName}' erhalten.", request.File.FileName);
                 var newDocument = await _documentService.CreateDocumentAsync(request.Title, request.File);
-                // After creating the document, publish a message for further background processing (e.g., OCR).
+                // After creating the document, publish a message for further background processing
                 try
                 {
                     await _rabbitMqPublisher.PublishDocumentForProcessingAsync(new
@@ -64,13 +85,20 @@ namespace Paperless.RestAPI.Controllers
             }
         }
 
-        // GET api/documents
-        // Gets a list of all documents.
         [HttpGet]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<BL.Entities.Document>))]
-        public async Task<IActionResult> GetDocuments()
+        public async Task<IActionResult> GetDocuments([FromQuery] string? search = null)
         {
-            var documents = await _documentService.GetDocumentsAsync();
+            IEnumerable<BL.Entities.Document> documents;
+
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                documents = await _documentService.GetDocumentsAsync();
+            }
+            else
+            {
+                documents = await _documentService.SearchDocumentsAsync(search);
+            }
+
             return Ok(documents);
         }
 
@@ -109,18 +137,21 @@ namespace Paperless.RestAPI.Controllers
         // PATCH api/documents/{id}
         // Wird vom Worker aufgerufen, um OCR Text zu speichern
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateDocument(Guid id, [FromBody] DocumentUpdateDto dto) 
+        public async Task<IActionResult> UpdateDocument(Guid id, [FromBody] DocumentUpdateDto dto)
         {
-             var doc = await _documentService.GetDocumentByIdAsync(id);
-             if (doc == null) return NotFound();
-             
-             if (dto.Title != null) doc.Title = dto.Title;
-             if (dto.Content != null) doc.Content = dto.Content;
-             // NEU:
-             if (dto.Summary != null) doc.Summary = dto.Summary;
-             
-             await _documentService.UpdateDocumentAsync(doc);
-             return Ok(doc);
+            var doc = await _documentService.GetDocumentByIdAsync(id);
+            if (doc == null) return NotFound();
+
+            if (dto.Title != null) doc.Title = dto.Title;
+            if (dto.Content != null) doc.Content = dto.Content;
+            if (dto.Summary != null) doc.Summary = dto.Summary;
+            if (dto.AccessCount.HasValue)
+            {
+                doc.AccessCount = dto.AccessCount.Value;
+            }
+
+            await _documentService.UpdateDocumentAsync(doc);
+            return Ok(doc);
         }
 
         // GET api/documents/{id}/download
@@ -130,8 +161,22 @@ namespace Paperless.RestAPI.Controllers
         {
             var stream = await _documentService.GetDocumentFileAsync(id);
             if (stream == null) return NotFound();
-            
-            return File(stream, "application/pdf"); // Wichtig: Mime Type setzen
+
+            return File(stream, "application/pdf"); // Type setzen
+        }
+
+        [HttpPatch("{id}/metadata")]
+        public async Task<IActionResult> UpdateMetadata(Guid id, [FromBody] MetadataUpdateDto dto)
+        {
+            try
+            {
+                await _documentService.UpdateMetadataAsync(id, dto.Summary, dto.Tags);
+                return Ok();
+            }
+            catch (BusinessLogicException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
     }
 }

@@ -18,8 +18,9 @@ public class OcrWorker : BackgroundService
     private readonly IMinioClient _minioClient;
     private IConnection _connection;
     private IChannel _channel;
+    private readonly ElasticSearchService _elasticService;
 
-    public OcrWorker(ILogger<OcrWorker> logger, IConfiguration config)
+    public OcrWorker(ILogger<OcrWorker> logger, IConfiguration config, ElasticSearchService elasticService)
     {
         _logger = logger;
         _config = config;
@@ -29,6 +30,7 @@ public class OcrWorker : BackgroundService
             .WithEndpoint(_config["MinIO:Endpoint"])
             .WithCredentials(_config["MinIO:AccessKey"], _config["MinIO:SecretKey"])
             .Build();
+        _elasticService = elasticService;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -47,14 +49,14 @@ public class OcrWorker : BackgroundService
             {
                 _connection = await factory.CreateConnectionAsync();
                 _channel = await _connection.CreateChannelAsync();
-                
+
                 // Sicherstellen, dass Queue existiert
                 await _channel.QueueDeclareAsync(
-                    queue: _config["RabbitMQ:Queue"], 
-                    durable: true, 
-                    exclusive: false, 
+                    queue: _config["RabbitMQ:Queue"],
+                    durable: true,
+                    exclusive: false,
                     autoDelete: false);
-                
+
                 _logger.LogInformation("Verbindung zu RabbitMQ hergestellt.");
             }
             catch
@@ -76,7 +78,7 @@ public class OcrWorker : BackgroundService
                 var docInfo = JsonSerializer.Deserialize<JsonElement>(message);
                 string docId = docInfo.GetProperty("DocumentId").GetString();
 
-                // 1. Datei aus MinIO holen
+                // Datei aus MinIO holen
                 string objectName = $"{docId}.pdf";
                 string tempFilePath = Path.GetTempFileName() + ".pdf";
                 string bucketName = _config["MinIO:BucketName"];
@@ -89,29 +91,45 @@ public class OcrWorker : BackgroundService
                 await _minioClient.GetObjectAsync(getObjectArgs);
                 _logger.LogInformation("PDF aus MinIO geladen: {Path}", tempFilePath);
 
-                // 2. OCR Ausführen
+                // OCR Ausführen
                 string textResult = RunTesseract(tempFilePath);
 
                 using (var httpClient = new HttpClient())
                 {
                     var updateUrl = $"http://rest-api:8081/api/Documents/{docId}";
                     var content = new StringContent(
-                        JsonSerializer.Serialize(new { Content = textResult }), 
-                        Encoding.UTF8, 
+                        JsonSerializer.Serialize(new { Content = textResult }),
+                        Encoding.UTF8,
                         "application/json");
-    
+
                     var response = await httpClient.PatchAsync(updateUrl, content);
-                    if (!response.IsSuccessStatusCode) 
+                    if (!response.IsSuccessStatusCode)
                         _logger.LogError("Konnte OCR Ergebnis nicht an API senden: {Code}", response.StatusCode);
                 }
-                
-                // 3. Log Output
+
+                // Log Output
                 _logger.LogInformation("OCR Ergebnis für {DocId}: {Result}", docId, textResult.Substring(0, Math.Min(100, textResult.Length)) + "...");
 
-                // 4. Leite an Gemini weiter
+                try
+                {
+                    _logger.LogInformation("Indexiere Dokument in ElasticSearch...");
+                    await _elasticService.IndexDocumentAsync(new SearchIndexDto
+                    {
+                        Id = Guid.Parse(docId),
+                        Title = docInfo.GetProperty("Title").GetString() ?? "Unbekannt", // Titel müsste in der RabbitMQ Message sein!
+                        Content = textResult,
+                        Tags = new List<string>()
+                    });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Fehler beim Indexieren.");
+                }
+
+                // Leite an Gemini weiter
                 _logger.LogInformation("Leite Dokument an GenAI Worker weiter...");
 
-                // Wir nutzen denselben Channel und dieselbe Connection, das ist effizient
+                // Wir nutzen denselben Channel und dieselbe Connection -> effizienter
                 var aiQueueName = "documents.to_process_ai";
 
                 // Queue sicherstellen
@@ -125,8 +143,8 @@ public class OcrWorker : BackgroundService
                 await _channel.BasicPublishAsync(
                     exchange: "", // Default Exchange
                     routingKey: aiQueueName, // Direkt in die Queue
-                    mandatory: false, 
-                    basicProperties: props, 
+                    mandatory: false,
+                    basicProperties: props,
                     body: aiBody
                 );
 
@@ -153,12 +171,12 @@ public class OcrWorker : BackgroundService
     {
         string tempImagePath = inputPath + ".tif";
         string outputPath = inputPath + "_ocr"; // Tesseract hängt selbst .txt an
-        
-        try 
+
+        try
         {
             _logger.LogInformation("Konvertiere PDF in Bild...");
 
-            // SCHRITT 1: PDF zu TIFF mit Ghostscript (gs)
+            //  PDF zu TIFF mit Ghostscript (gs)
             // -dNOPAUSE -dBATCH: Keine Interaktion
             // -sDEVICE=tiffg4: Schwarz-Weiß TIFF (gut für Text)
             // -r300: 300 DPI Auflösung (wichtig für OCR Qualität)
@@ -183,9 +201,9 @@ public class OcrWorker : BackgroundService
                 }
             }
 
-            // SCHRITT 2: Tesseract auf das Bild anwenden
+            // Tesseract auf das Bild anwenden
             _logger.LogInformation("Starte OCR auf Bild...");
-            
+
             var tessStartInfo = new ProcessStartInfo
             {
                 FileName = "tesseract",
@@ -207,16 +225,16 @@ public class OcrWorker : BackgroundService
                         return File.ReadAllText(resultFile);
                     }
                 }
-                else 
+                else
                 {
                     string error = tessProcess.StandardError.ReadToEnd();
                     _logger.LogError("Tesseract Fehler: {Error}", error);
                 }
             }
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
-             _logger.LogError(ex, "Konnte OCR Prozess nicht ausführen.");
+            _logger.LogError(ex, "Konnte OCR Prozess nicht ausführen.");
         }
         finally
         {
@@ -224,7 +242,7 @@ public class OcrWorker : BackgroundService
             if (File.Exists(tempImagePath)) File.Delete(tempImagePath);
             if (File.Exists(outputPath + ".txt")) File.Delete(outputPath + ".txt");
         }
-        
+
         return "OCR Failed or Empty";
     }
 }

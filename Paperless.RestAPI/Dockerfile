@@ -1,5 +1,3 @@
-# See https://aka.ms/customizecontainer to learn how to customize your debug container and how Visual Studio uses this Dockerfile to build your images for faster debugging.
-
 # This stage is used when running from VS in fast mode (Default for Debug configuration)
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
 USER $APP_UID
@@ -33,4 +31,4 @@ COPY --from=publish /app/publish .
 # Wait script for RabbitMQ to start, otherwise RestAPI thinks RabbitMQ is down and throws errors.
 COPY wait-for-it.sh /app/wait-for-it.sh
 RUN sed -i 's/\r$//' /app/wait-for-it.sh && chmod +x /app/wait-for-it.sh
-ENTRYPOINT ["/app/wait-for-it.sh", "rabbitmq:5672", "--", "dotnet", "Paperless.RestAPI.dll"]
+ENTRYPOINT ["/app/wait-for-it.sh", "rabbitmq:5672", "-t", "90", "--", "dotnet", "Paperless.RestAPI.dll"]

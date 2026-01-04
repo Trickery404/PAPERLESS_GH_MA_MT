@@ -13,5 +13,6 @@ namespace Paperless.RestAPI.DAL
 
         // Represents the 'Documents' table in the database.
         public DbSet<Document> Documents { get; set; }
+        public DbSet<Tag> Tags { get; set; }
     }
 }

@@ -13,7 +13,7 @@ namespace Paperless.RestAPI.BL.Services
         {
             _logger = logger;
             _bucketName = config["MinIO:BucketName"] ?? "paperless-docs";
-            
+
             _minioClient = new MinioClient()
                 .WithEndpoint(config["MinIO:Endpoint"])
                 .WithCredentials(config["MinIO:AccessKey"], config["MinIO:SecretKey"])
@@ -55,7 +55,7 @@ namespace Paperless.RestAPI.BL.Services
                 .WithBucket(_bucketName)
                 .WithObject(fileName)
                 .WithCallbackStream((stream) => stream.CopyTo(memoryStream)); // Stream kopieren
-            
+
             await _minioClient.GetObjectAsync(args);
             memoryStream.Position = 0; // Zurückspulen
             return memoryStream;

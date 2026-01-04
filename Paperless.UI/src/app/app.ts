@@ -9,7 +9,7 @@ import { HttpClientModule } from '@angular/common/http';
   standalone: true,
   imports: [RouterOutlet],
   templateUrl: './app.html',
-  styleUrls: ['./app.css']   // <-- Korrektur: styleUrls, nicht styleUrl
+  styleUrls: ['./app.css']   
 })
 export class App {
   protected readonly title = signal('paperless-ui');
@@ -18,7 +18,7 @@ export class App {
 // Bootstrapping der Root-Komponente
 bootstrapApplication(App, {
   providers: [
-    provideRouter([]),  // deine Routen
+    provideRouter([]),  // die Routen
     HttpClientModule    // <- für ApiService nötig
   ]
 });

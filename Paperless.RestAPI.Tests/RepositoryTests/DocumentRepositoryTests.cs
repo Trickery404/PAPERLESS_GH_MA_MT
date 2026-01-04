@@ -20,14 +20,14 @@ namespace Paperless.RestAPI.Tests.RepositoryTests
         private DocumentRepository _repository;
         private Mock<ILogger<DocumentRepository>> _mockLogger;
 
-        [SetUp] 
+        [SetUp]
         public void Setup()
         {
             // Sets up a fresh, isolated in-memory database for each test run.
             var options = new DbContextOptionsBuilder<PaperlessDbContext>()
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
-            
+
             _context = new PaperlessDbContext(options);
             _mockLogger = new Mock<ILogger<DocumentRepository>>();
 

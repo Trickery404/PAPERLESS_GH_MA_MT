@@ -8,7 +8,7 @@ using Paperless.RestAPI.DAL.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --- 1. Service Configuration (Dependency Injection) ---
+// Service Configuration (Dependency Injection) 
 
 // Database and Repository Layer
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -28,10 +28,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
     // Use custom schema IDs to prevent conflicts between types with the same name.
-    // Example: BL.Entities.Document -> "BlDocument", Models.Document -> "DalDocument"
     options.CustomSchemaIds(type =>
     {
-        // We only care about types in these specific namespaces
         if (type.Namespace == "Paperless.RestAPI.BL.Entities")
         {
             return $"Bl{type.Name}";
@@ -41,7 +39,6 @@ builder.Services.AddSwaggerGen(options =>
             return $"Dal{type.Name}";
         }
 
-        // For all other types, use the default behavior
         return type.Name;
     });
 });
@@ -49,28 +46,25 @@ builder.Services.AddSwaggerGen(options =>
 // Messaging (RabbitMQ)
 builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection("RabbitMq"));
 builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>(); // Register the service via its interface
-//builder.Services.AddHostedService<RabbitMqConsumer>();
 
 builder.Services.AddScoped<Paperless.RestAPI.BL.Services.MinioStorageService>();
+builder.Services.AddScoped<Paperless.RestAPI.BL.Services.ElasticSearchService>();
 
 var app = builder.Build();
 
-// --- 2. HTTP Request Pipeline Configuration ---
+// HTTP Request Pipeline Configuration
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-    // In development, seed the database with initial data.
     using (var scope = app.Services.CreateScope())
     {
         var services = scope.ServiceProvider;
-        try 
+        try
         {
             var context = services.GetRequiredService<PaperlessDbContext>();
-            // Löscht die alte DB (um Konflikte zu vermeiden)
-            //context.Database.EnsureDeleted();
-            // Erstellt die DB neu basierend auf deinen C# Klassen (inkl. Summary Spalte!)
+            // Erstellt die DB neu basierend auf deinen C# Klassen 
             context.Database.EnsureCreated();
         }
         catch (Exception ex)
@@ -86,14 +80,14 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 
-// --- 3. Application Startup Tasks ---
+// Application Startup Tasks
 
 // Initialize the RabbitMQ publisher on application startup.
 try
 {
     using var scope = app.Services.CreateScope();
     var publisher = scope.ServiceProvider.GetRequiredService<IRabbitMqPublisher>();
-    
+
     // We need the concrete implementation to call InitializeAsync, so we cast it.
     if (publisher is RabbitMqPublisher concretePublisher)
     {

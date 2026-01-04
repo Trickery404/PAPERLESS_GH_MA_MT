@@ -53,29 +53,24 @@ export class DashboardComponent implements OnInit {
     this.loadDocuments();
   }
 
-  // Fetches the list of documents from the service and handles the loading state.
-  loadDocuments() {
+  // Filters the displayed documents based on the search term (client-side).
+  search() {
+    // Wir rufen IMMER das Backend auf, egal ob Suchbegriff leer oder voll.
+    // Das Backend entscheidet dann (Alles holen vs. Suchen).
     this.loading = true;
-    this.documentService.getDocuments().subscribe({
+    this.documentService.getDocuments(this.searchTerm).subscribe({
       next: (docs) => {
         this.documents = docs;
         this.loading = false;
       },
-      error: () => (this.loading = false) // Ensure loading is turned off on error.
+      error: () => (this.loading = false)
     });
   }
 
-  // Filters the displayed documents based on the search term (client-side).
-  search() {
-    // If the search term is empty, reload the full list from the source.
-    if (!this.searchTerm.trim()) {
-      this.loadDocuments();
-      return;
-    }
-
-    this.documents = this.documents.filter(d =>
-      d.title.toLowerCase().includes(this.searchTerm.toLowerCase())
-    );
+  // loadDocuments kann einfach search() aufrufen (mit leerem Term)
+  loadDocuments() {
+    this.searchTerm = ''; // Reset bei komplettem Reload
+    this.search();
   }
 
   // Navigates to the detail view for the selected document.
@@ -99,8 +94,8 @@ export class DashboardComponent implements OnInit {
   // Opens the material dialog for uploading new documents.
   openUploadDialog() {
     const dialogRef = this.dialog.open(UploadDialogComponent, {
-      width: '500px',      // Breiter machen
-      maxWidth: '95vw',    // Auf Handys nicht breiter als der Screen
+      width: '500px',      
+      maxWidth: '95vw',    
       maxHeight: '90vh',   // Damit er auf kleinen Screens scrollbar bleibt, aber nicht abgeschnitten wird
       autoFocus: false     // Verhindert, dass der erste Button sofort fokussiert wird
     });
