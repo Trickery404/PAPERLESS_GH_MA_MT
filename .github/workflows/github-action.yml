@@ -80,7 +80,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "Running dotnet format check..."
-          dotnet format ./Paperless.sln --verify-no-changes
+          dotnet format ./PAPERLESS_GH_MA_MT.sln --verify-no-changes
 
 
   unit-tests:
