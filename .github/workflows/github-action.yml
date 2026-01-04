@@ -37,6 +37,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           PROJECTS_TO_RESTORE=(
             "./Paperless.ImportWorker/Paperless.ImportWorker.csproj"
             "./Paperless.Messaging/Paperless.Messaging.csproj"
@@ -46,6 +47,7 @@ jobs:
             "./Paperless.RestAPI.Tests/Paperless.RestAPI.Tests.csproj"
             "./Paperless.Worker.Tests/Paperless.Worker.Tests.csproj"
           )
+
           for p in "${PROJECTS_TO_RESTORE[@]}"; do
             echo "Restoring $p"
             dotnet restore "$p"
@@ -55,6 +57,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           PROJECTS_TO_BUILD=(
             "./Paperless.ImportWorker/Paperless.ImportWorker.csproj"
             "./Paperless.Messaging/Paperless.Messaging.csproj"
@@ -64,6 +67,7 @@ jobs:
             "./Paperless.RestAPI.Tests/Paperless.RestAPI.Tests.csproj"
             "./Paperless.Worker.Tests/Paperless.Worker.Tests.csproj"
           )
+
           for p in "${PROJECTS_TO_BUILD[@]}"; do
             echo "Building project: $p"
             dotnet build "$p" --configuration Release --no-restore
@@ -94,11 +98,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           TEST_PROJECTS=(
             "./Paperless.RestAPI.Tests/Paperless.RestAPI.Tests.csproj"
             "./Paperless.Worker.Tests/Paperless.Worker.Tests.csproj"
             "./Paperless.IntegrationTests/Paperless.IntegrationTests.csproj"
           )
+
           for t in "${TEST_PROJECTS[@]}"; do
             echo "::group::Running tests in $t"
             dotnet test "$t" \
@@ -106,6 +112,7 @@ jobs:
               --verbosity minimal \
               --logger "trx;LogFileName=tests.trx"
             echo "::endgroup::"
+          done
 
       - name: Upload test results
         uses: actions/upload-artifact@v4
