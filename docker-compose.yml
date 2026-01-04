@@ -155,6 +155,21 @@ services:
       - ELASTICSEARCH_URL=http://localhost:9200
     restart: unless-stopped
 
+  import-worker:
+    container_name: paperless-importer
+    build:
+      context: .
+      dockerfile: Paperless.ImportWorker/Dockerfile
+    environment:
+      # Wo soll er suchen (im Container)?
+      - Import__InputPath=/data/in
+      - Import__ProcessedPath=/data/out
+      # Wo ist die API?
+      - Import__ApiUrl=http://rest-api:8081/api/Documents
+    volumes:
+      # Wir mounten deinen lokalen Ordner './import' in den Container nach '/data'
+      - ./import:/data
+    restart: unless-stopped
 
 
 volumes:
