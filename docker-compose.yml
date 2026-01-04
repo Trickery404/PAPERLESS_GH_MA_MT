@@ -127,9 +127,11 @@ services:
       - RabbitMQ__Username=${RABBITMQ_USER}
       - RabbitMQ__Password=${RABBITMQ_PASS}
       - Gemini__ApiKey=${GEMINI_KEY}
+      - ElasticSearch__Uri=http://elasticsearch:9200 
     depends_on:
       - rabbitmq
       - rest-api
+      - elasticsearch
     restart: unless-stopped
   
   elasticsearch:
@@ -152,7 +154,7 @@ services:
     depends_on:
       - elasticsearch
     environment:
-      - ELASTICSEARCH_URL=http://localhost:9200
+      - ELASTICSEARCH_URL=http://elasticsearch:9200
     restart: unless-stopped
 
   import-worker:
