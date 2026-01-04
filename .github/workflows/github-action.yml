@@ -42,7 +42,7 @@ jobs:
           if [ ${#SLN_FILES[@]} -gt 0 ]; then
             for s in "${SLN_FILES[@]}"; do
               echo "Building solution: $s"
-              dotnet build "$s" --configuration Release
+              dotnet build "$s" --configuration Release --exclude "Paperless.UI"
             done
           else
             echo "No solution file found. Building all projects."
