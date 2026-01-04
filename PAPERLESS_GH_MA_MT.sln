@@ -9,6 +9,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 	ProjectSection(SolutionItems) = preProject
 		.env = .env
 		docker-compose.yml = docker-compose.yml
+		README.md = README.md
 		wait-for-it.sh = wait-for-it.sh
 	EndProjectSection
 EndProject
@@ -26,6 +27,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.Worker", "Paperless.Worker\Paperless.Worker.csproj", "{F591ADE5-D78D-4877-8D37-D06DA4668138}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.GenAIWorker", "Paperless.GenAIWorker\Paperless.GenAIWorker.csproj", "{C5231315-06D6-46B2-9C7C-91D554BD033E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.IntegrationTests", "Paperless.IntegrationTests\Paperless.IntegrationTests.csproj", "{54BCFE3A-2507-48EA-B1CA-A355172B196B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.ImportWorker", "Paperless.ImportWorker\Paperless.ImportWorker.csproj", "{270C57D1-028F-4763-AA6A-611DC3E6646F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -108,6 +113,30 @@ Global
 		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Release|x64.Build.0 = Release|Any CPU
 		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Release|x86.ActiveCfg = Release|Any CPU
 		{C5231315-06D6-46B2-9C7C-91D554BD033E}.Release|x86.Build.0 = Release|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Debug|x64.Build.0 = Debug|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Debug|x86.Build.0 = Debug|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Release|x64.ActiveCfg = Release|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Release|x64.Build.0 = Release|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Release|x86.ActiveCfg = Release|Any CPU
+		{54BCFE3A-2507-48EA-B1CA-A355172B196B}.Release|x86.Build.0 = Release|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Debug|x64.Build.0 = Debug|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Debug|x86.Build.0 = Debug|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Release|x64.ActiveCfg = Release|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Release|x64.Build.0 = Release|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Release|x86.ActiveCfg = Release|Any CPU
+		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
