@@ -116,6 +116,7 @@ namespace Paperless.RestAPI.BL.Services
                     existingDoc.Title = document.Title;
                     existingDoc.Content = document.Content;
                     existingDoc.Summary = document.Summary;
+                    existingDoc.AccessCount = document.AccessCount;
                     await _documentRepository.UpdateAsync(existingDoc);
                 }
             }

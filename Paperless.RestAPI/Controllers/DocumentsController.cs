@@ -145,6 +145,10 @@ namespace Paperless.RestAPI.Controllers
              if (dto.Title != null) doc.Title = dto.Title;
              if (dto.Content != null) doc.Content = dto.Content;
              if (dto.Summary != null) doc.Summary = dto.Summary;
+             if (dto.AccessCount.HasValue) 
+             {
+                doc.AccessCount = dto.AccessCount.Value;
+             }
              
              await _documentService.UpdateDocumentAsync(doc);
              return Ok(doc);
