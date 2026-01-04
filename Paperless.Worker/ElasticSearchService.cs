@@ -1,47 +1,30 @@
-﻿using Elastic.Clients.Elasticsearch;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 
 namespace Paperless.Worker
 {
     public class ElasticSearchService
     {
-        private readonly ElasticsearchClient _client;
+        private readonly IElasticClientAdapter _clientAdapter;
         private readonly ILogger<ElasticSearchService> _logger;
         private const string IndexName = "documents";
 
-        public ElasticSearchService(IConfiguration config, ILogger<ElasticSearchService> logger)
+        public ElasticSearchService(IElasticClientAdapter clientAdapter, ILogger<ElasticSearchService> logger)
         {
-            _logger = logger; // (nur im Worker)
-
-            var uri = new Uri(config["ElasticSearch:Uri"] ?? "http://localhost:9200");
-
-            // --- NEU: Einstellungen für Kompatibilität ---
-            var settings = new ElasticsearchClientSettings(uri)
-                .DisableDirectStreaming(); // Hilft beim Debuggen (wir sehen den JSON Body im Fehlerfall)
-
-            // Falls du immer noch Fehler hast, könnte das hier nötig sein, 
-            // aber versuche es erst mal ohne, der Fehler "found 9" deutet auf ein Client-Update hin.
-            // Downgrade des NuGet Pakets auf 8.11.x wäre der sicherste Weg, wenn Code-Änderung nicht hilft.
-
-            _client = new ElasticsearchClient(settings);
+            _clientAdapter = clientAdapter;
+            _logger = logger;
         }
 
         public async Task IndexDocumentAsync(SearchIndexDto document)
         {
-            // Sicherstellen, dass der Index existiert
-            var existsResponse = await _client.Indices.ExistsAsync(IndexName);
-            if (!existsResponse.Exists)
+            // Ensure the index exists
+            var exists = await _clientAdapter.IndexExistsAsync(IndexName);
+            if (!exists)
             {
-                await _client.Indices.CreateAsync(IndexName);
+                await _clientAdapter.CreateIndexAsync(IndexName);
             }
 
-            var response = await _client.IndexAsync(document, idx => idx.Index(IndexName));
+            var response = await _clientAdapter.IndexAsync(document, IndexName);
 
             if (!response.IsValidResponse)
             {

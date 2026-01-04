@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.14.36414.22
+# Visual Studio Version 18
+VisualStudioVersion = 18.1.11312.151 d18.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Paperless.RestAPI", "Paperless.RestAPI\Paperless.RestAPI.csproj", "{4E0D8D54-E50A-44A9-B35F-E0CD77C2FDD3}"
 EndProject
@@ -31,6 +31,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.IntegrationTests", "Paperless.IntegrationTests\Paperless.IntegrationTests.csproj", "{54BCFE3A-2507-48EA-B1CA-A355172B196B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.ImportWorker", "Paperless.ImportWorker\Paperless.ImportWorker.csproj", "{270C57D1-028F-4763-AA6A-611DC3E6646F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Paperless.Worker.Tests", "Paperless.Worker.Tests\Paperless.Worker.Tests.csproj", "{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -137,6 +139,18 @@ Global
 		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Release|x64.Build.0 = Release|Any CPU
 		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Release|x86.ActiveCfg = Release|Any CPU
 		{270C57D1-028F-4763-AA6A-611DC3E6646F}.Release|x86.Build.0 = Release|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Debug|x64.Build.0 = Debug|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Debug|x86.Build.0 = Debug|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Release|x64.ActiveCfg = Release|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Release|x64.Build.0 = Release|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Release|x86.ActiveCfg = Release|Any CPU
+		{6BD23DB9-9CD4-4DE2-9CBF-511862888C65}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
