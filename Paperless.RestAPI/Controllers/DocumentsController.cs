@@ -31,15 +31,12 @@ namespace Paperless.RestAPI.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task <IActionResult> UploadDocument([FromForm] DocumentUploadRequest request)
         {
-            // Basic defensive checks
+            // Basic checks
             if (request == null || request.File == null)
             {
                 return BadRequest("File is required.");
             }
 
-            // If the caller provided a ContentType, enforce it must be PDF.
-            // If ContentType is missing but filename is provided, enforce .pdf extension.
-            // If neither is provided (e.g. minimal mock in unit tests), don't reject here.
             var contentType = request.File.ContentType;
             var fileName = request.File.FileName;
 
@@ -62,7 +59,7 @@ namespace Paperless.RestAPI.Controllers
             {
                 _logger.LogInformation("Upload-Anfrage für Datei '{FileName}' erhalten.", request.File.FileName);
                 var newDocument = await _documentService.CreateDocumentAsync(request.Title, request.File);
-                // After creating the document, publish a message for further background processing (e.g., OCR).
+                // After creating the document, publish a message for further background processing
                 try
                 {
                     await _rabbitMqPublisher.PublishDocumentForProcessingAsync(new
@@ -147,8 +144,11 @@ namespace Paperless.RestAPI.Controllers
              
              if (dto.Title != null) doc.Title = dto.Title;
              if (dto.Content != null) doc.Content = dto.Content;
-             // NEU:
              if (dto.Summary != null) doc.Summary = dto.Summary;
+             if (dto.AccessCount.HasValue) 
+             {
+                doc.AccessCount = dto.AccessCount.Value;
+             }
              
              await _documentService.UpdateDocumentAsync(doc);
              return Ok(doc);
@@ -162,7 +162,7 @@ namespace Paperless.RestAPI.Controllers
             var stream = await _documentService.GetDocumentFileAsync(id);
             if (stream == null) return NotFound();
             
-            return File(stream, "application/pdf"); // Wichtig: Mime Type setzen
+            return File(stream, "application/pdf"); // Type setzen
         }
 
         [HttpPatch("{id}/metadata")]

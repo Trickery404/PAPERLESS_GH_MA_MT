@@ -63,10 +63,6 @@ services:
     restart: unless-stopped
     ports:
       - "5432:5432"
-  #redis:
-  # image: redis:7-alpine
-  #  container_name: paperless-redis
-  #  restart: unless-stopped
 
   pgadmin:
     image: dpage/pgadmin4
@@ -115,8 +111,7 @@ services:
     volumes:
       - minio_data:/data
     restart: unless-stopped
-
-  # --- DER NEUE KI WORKER ---
+    
   genai-worker:
     container_name: paperless-genai-worker
     build:
@@ -163,13 +158,11 @@ services:
       context: .
       dockerfile: Paperless.ImportWorker/Dockerfile
     environment:
-      # Wo soll er suchen (im Container)?
       - Import__InputPath=/data/in
       - Import__ProcessedPath=/data/out
-      # Wo ist die API?
       - Import__ApiUrl=http://rest-api:8081/api/Documents
     volumes:
-      # Wir mounten deinen lokalen Ordner './import' in den Container nach '/data'
+      # mounten lokalen Ordner './import' in den Container nach '/data'
       - ./import:/data
     restart: unless-stopped
 

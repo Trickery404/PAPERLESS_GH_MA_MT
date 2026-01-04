@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterModule],  // <-- RouterModule hier hinzufügen
+  imports: [CommonModule, RouterModule],  
   template: `<router-outlet></router-outlet>`
 })
 export class AppComponent { }

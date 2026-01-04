@@ -28,11 +28,11 @@ import { MatChipsModule } from '@angular/material/chips';
   styleUrls: ['./document-detail.component.css']
 })
 export class DocumentDetailComponent implements OnInit {
-  // Holds the document to display, can be null initially or on error.
+  // Holds the document to display, can be null initially or on error
   document: Document | null = null;
-  // Controls the visibility of the loading spinner.
+  // Controls the visibility of the loading spinner
   loading = true;
-  // Holds an error message to display to the user.
+  // Holds an error message to display to the user
   error: string | null = null;
   pdfUrl: SafeResourceUrl | null = null;
 
@@ -43,7 +43,7 @@ export class DocumentDetailComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    // Get the document ID from the current URL route parameters.
+    // Get the document ID from the current URL route parameters
     const id = this.route.snapshot.paramMap.get('id');
 
     if (id) {
@@ -62,7 +62,7 @@ export class DocumentDetailComponent implements OnInit {
         }
       });
     } else {
-      // Handle the case where no ID is present in the URL.
+      // Handle the case where no ID is present in the URL
       this.error = 'Keine Dokumenten-ID in der URL gefunden.';
       this.loading = false;
     }

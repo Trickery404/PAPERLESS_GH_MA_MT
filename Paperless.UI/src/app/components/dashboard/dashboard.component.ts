@@ -53,18 +53,6 @@ export class DashboardComponent implements OnInit {
     this.loadDocuments();
   }
 
-  // Fetches the list of documents from the service and handles the loading state.
-  //loadDocuments() {
-  //  this.loading = true;
-  //  this.documentService.getDocuments().subscribe({
-  //    next: (docs) => {
-  //      this.documents = docs;
-  //      this.loading = false;
-  //    },
-  //    error: () => (this.loading = false) // Ensure loading is turned off on error.
-  //  });
-  //}
-
   // Filters the displayed documents based on the search term (client-side).
   search() {
     // Wir rufen IMMER das Backend auf, egal ob Suchbegriff leer oder voll.
@@ -106,8 +94,8 @@ export class DashboardComponent implements OnInit {
   // Opens the material dialog for uploading new documents.
   openUploadDialog() {
     const dialogRef = this.dialog.open(UploadDialogComponent, {
-      width: '500px',      // Breiter machen
-      maxWidth: '95vw',    // Auf Handys nicht breiter als der Screen
+      width: '500px',      
+      maxWidth: '95vw',    
       maxHeight: '90vh',   // Damit er auf kleinen Screens scrollbar bleibt, aber nicht abgeschnitten wird
       autoFocus: false     // Verhindert, dass der erste Button sofort fokussiert wird
     });

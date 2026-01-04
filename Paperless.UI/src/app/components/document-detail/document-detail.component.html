@@ -1,5 +1,5 @@
 <div class="detail-container" *ngIf="document && !loading">
-  <!-- Header Zeile -->
+  
   <div class="header-row">
     <a mat-icon-button routerLink="/dashboard" aria-label="Zurück">
       <mat-icon>arrow_back</mat-icon>
@@ -15,7 +15,7 @@
       </mat-chip-set>
     </div>
 
-    <!-- Kleiner Hinweis, falls noch keine Tags da sind -->
+    <!-- Hinweis, falls noch keine Tags da sind -->
     <div class="tag-placeholder" *ngIf="!document.tags || document.tags.length === 0">
       <small>Warte auf KI-Tags...</small>
     </div>
@@ -49,7 +49,7 @@
           </div>
         </mat-tab>
 
-        <!-- Tab 2: KI Zusammenfassung (Platzhalter für Sprint 5) -->
+        <!-- Tab 2: KI Zusammenfassung -->
         <mat-tab label="KI Zusammenfassung">
           <div class="text-content">
             <div *ngIf="document.summary; else noSummary">

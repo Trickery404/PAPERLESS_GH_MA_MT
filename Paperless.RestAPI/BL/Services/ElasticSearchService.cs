@@ -16,14 +16,9 @@ namespace Paperless.RestAPI.BL.Services
             _logger = logger;
             var uri = new Uri(config["ElasticSearch:Uri"] ?? "http://localhost:9200");
 
-            // --- NEU: Einstellungen für Kompatibilität ---
+            // Einstellungen für Kompatibilität
             var settings = new ElasticsearchClientSettings(uri)
-                .DisableDirectStreaming(); // Hilft beim Debuggen (wir sehen den JSON Body im Fehlerfall)
-
-            // Falls du immer noch Fehler hast, könnte das hier nötig sein, 
-            // aber versuche es erst mal ohne, der Fehler "found 9" deutet auf ein Client-Update hin.
-            // Downgrade des NuGet Pakets auf 8.11.x wäre der sicherste Weg, wenn Code-Änderung nicht hilft.
-
+                .DisableDirectStreaming(); // wir sehen den JSON Body im Fehlerfall
             _client = new ElasticsearchClient(settings);
         }
 
@@ -34,13 +29,12 @@ namespace Paperless.RestAPI.BL.Services
                 var response = await _client.SearchAsync<SearchIndexDto>(s => s
                     .Index(IndexName)
                     .Query(q => q
-                        .MultiMatch(m => m
-                            //.Fields(new[] { "title", "content" , "tags"})
+                        .MultiMatch(m => m                            
                             .Fields(new Field[] {
                                 Infer.Field<SearchIndexDto>(f => f.Title),
                                 Infer.Field<SearchIndexDto>(f => f.Content),
                                 Infer.Field<SearchIndexDto>(f => f.Tags)
-                            })
+                            }) // Durchsucht Titel, Content und Tags
                             .Query(searchTerm)
                             .Fuzziness(new Fuzziness("AUTO"))
                         )
