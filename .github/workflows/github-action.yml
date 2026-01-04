@@ -14,6 +14,7 @@ jobs:
   build:
     name: Build (discover and build solutions/projects)
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,46 +32,28 @@ jobs:
           restore-keys: |
             nuget-packages-${{ runner.os }}-
 
-      - name: Restore solutions or projects
-        shell: bash
-        run: |
-          set -euo pipefail
-          SLN_FILES=( $(find . -maxdepth 4 -name "*.sln" -print) )
-          if [ ${#SLN_FILES[@]} -gt 0 ]; then
-            for s in "${SLN_FILES[@]}"; do
-              echo "Restoring $s"
-              dotnet restore "$s"
-            done
-          else
-            PROJECT_FILES=( $(find . -maxdepth 4 -name "*.csproj" -print) )
-            for p in "${PROJECT_FILES[@]}"; do
-              echo "Restoring $p"
-              dotnet restore "$p"
-            done
-          fi
-
       - name: Build solutions or projects
         shell: bash
         run: |
           set -euo pipefail
+
           SLN_FILES=( $(find . -maxdepth 4 -name "*.sln" -print) )
+
           if [ ${#SLN_FILES[@]} -gt 0 ]; then
             for s in "${SLN_FILES[@]}"; do
-              echo "Building $s"
-              dotnet build "$s" --no-restore --configuration Release
+              echo "Building solution: $s"
+              dotnet build "$s" --configuration Release
             done
           else
-            PROJECT_FILES=( $(find . -maxdepth 4 -name "*.csproj" -print) )
-            for p in "${PROJECT_FILES[@]}"; do
-              echo "Building $p"
-              dotnet build "$p" --no-restore --configuration Release
-            done
+            echo "No solution file found. Building all projects."
+            dotnet build --configuration Release
           fi
 
   test:
     name: Test (discover and run tests)
     runs-on: ubuntu-latest
     needs: build
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -88,42 +71,35 @@ jobs:
           restore-keys: |
             nuget-packages-${{ runner.os }}-
 
-      - name: Restore for tests
+      - name: Run tests
         shell: bash
         run: |
           set -euo pipefail
-          SLN_FILES=( $(find . -maxdepth 4 -name "*.sln" -print) )
-          if [ ${#SLN_FILES[@]} -gt 0 ]; then
-            for s in "${SLN_FILES[@]}"; do
-              echo "Restoring $s"
-              dotnet restore "$s"
-            done
-          else
-            PROJECT_FILES=( $(find . -maxdepth 4 -name "*.csproj" -print) )
-            for p in "${PROJECT_FILES[@]}"; do
-              echo "Restoring $p"
-              dotnet restore "$p"
-            done
-          fi
 
-      - name: Run tests for all test projects
-        shell: bash
-        run: |
-          set -euo pipefail
           SLN_FILES=( $(find . -maxdepth 4 -name "*.sln" -print) )
+
           if [ ${#SLN_FILES[@]} -gt 0 ]; then
             for s in "${SLN_FILES[@]}"; do
-              echo "Running tests in $s"
-              dotnet test "$s" --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=tests.trx"
+              echo "Running tests in solution: $s"
+              dotnet test "$s" \
+                --configuration Release \
+                --verbosity normal \
+                --logger "trx;LogFileName=tests.trx"
             done
           else
             TEST_PROJECTS=( $(find . -maxdepth 4 -name "*Test*.csproj" -print) )
+
             if [ ${#TEST_PROJECTS[@]} -eq 0 ]; then
+              echo "No test projects found, running tests on all projects."
               TEST_PROJECTS=( $(find . -maxdepth 4 -name "*.csproj" -print) )
             fi
+
             for t in "${TEST_PROJECTS[@]}"; do
-              echo "Running tests in $t"
-              dotnet test "$t" --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=tests.trx"
+              echo "Running tests in project: $t"
+              dotnet test "$t" \
+                --configuration Release \
+                --verbosity normal \
+                --logger "trx;LogFileName=tests.trx"
             done
           fi
 
