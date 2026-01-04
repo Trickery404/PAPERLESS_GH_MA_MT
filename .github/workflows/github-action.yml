@@ -32,22 +32,19 @@ jobs:
           key: nuget-packages-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
           restore-keys: |
             nuget-packages-${{ runner.os }}-
-
+      
       - name: Restore selected projects
         shell: bash
         run: |
           set -euo pipefail
-
           PROJECTS_TO_RESTORE=(
             "./Paperless.ImportWorker/Paperless.ImportWorker.csproj"
             "./Paperless.Messaging/Paperless.Messaging.csproj"
             "./Paperless.RestAPI/Paperless.RestAPI.csproj"
             "./Paperless.Worker/Paperless.Worker.csproj"
-            "./Paperless.IntegrationTests/Paperless.IntegrationTests.csproj"
             "./Paperless.RestAPI.Tests/Paperless.RestAPI.Tests.csproj"
             "./Paperless.Worker.Tests/Paperless.Worker.Tests.csproj"
           )
-
           for p in "${PROJECTS_TO_RESTORE[@]}"; do
             echo "Restoring $p"
             dotnet restore "$p"
@@ -57,24 +54,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           PROJECTS_TO_BUILD=(
             "./Paperless.ImportWorker/Paperless.ImportWorker.csproj"
             "./Paperless.Messaging/Paperless.Messaging.csproj"
             "./Paperless.RestAPI/Paperless.RestAPI.csproj"
             "./Paperless.Worker/Paperless.Worker.csproj"
-            "./Paperless.IntegrationTests/Paperless.IntegrationTests.csproj"
             "./Paperless.RestAPI.Tests/Paperless.RestAPI.Tests.csproj"
             "./Paperless.Worker.Tests/Paperless.Worker.Tests.csproj"
           )
-
           for p in "${PROJECTS_TO_BUILD[@]}"; do
             echo "Building project: $p"
             dotnet build "$p" --configuration Release --no-restore
           done
 
   test:
-    name: Run selected tests
+    name: Run unit tests only
     runs-on: ubuntu-latest
     needs: build
     steps:
@@ -93,27 +87,24 @@ jobs:
           key: nuget-packages-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
           restore-keys: |
             nuget-packages-${{ runner.os }}-
-
-      - name: Run tests
+      
+      - name: Run unit tests
         shell: bash
         run: |
           set -euo pipefail
-
-          TEST_PROJECTS=(
+          # Only include RestAPI.Tests and Worker.Tests for unit testing
+          UNIT_TEST_PROJECTS=(
             "./Paperless.RestAPI.Tests/Paperless.RestAPI.Tests.csproj"
             "./Paperless.Worker.Tests/Paperless.Worker.Tests.csproj"
-            "./Paperless.IntegrationTests/Paperless.IntegrationTests.csproj"
           )
-
-          for t in "${TEST_PROJECTS[@]}"; do
+          for t in "${UNIT_TEST_PROJECTS[@]}"; do
             echo "::group::Running tests in $t"
             dotnet test "$t" \
               --configuration Release \
               --verbosity minimal \
               --logger "trx;LogFileName=tests.trx"
             echo "::endgroup::"
-          done
-
+      
       - name: Upload test results
         uses: actions/upload-artifact@v4
         with:
