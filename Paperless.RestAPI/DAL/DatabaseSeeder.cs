@@ -20,7 +20,7 @@
 
                 if (!db.Documents.Any())
                 {
-                    db.Documents.AddRange(
+                    /*db.Documents.AddRange(
                         new Document
                         {
                             Id = Guid.NewGuid(),
@@ -54,6 +54,7 @@ Durch regelmäßige Backups und verschlüsselte Datenübertragung stellt Paperle
                             CreatedAt = DateTime.UtcNow
                         }
                     );
+                    */
                     db.SaveChanges();
                 }
             }
